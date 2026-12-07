@@ -17,19 +17,19 @@
 
 ## 2. Phân Vai 4 Thành Viên (A, B, C, D)
 
-| Thành viên | Pha 1 — Gán nhãn (0:20–1:20) | Pha 2 — QC, Bonus & Nộp bài (1:20–4:00) | Sản phẩm bàn giao |
-|---|---|---|---|
-| **A** *(Nhóm trưởng)* | Annotator `c1` (video state + 4 ảnh landmark: 3 tổng hợp + 1 LaPa quay nghiêng) | **Dev Bonus B (Temporal)** + **Release Manager** (gom `submission/`, push, tag `day21-submission`, nộp LMS) | 2 ZIP `c1` (before/after), `ext_temporal.py` + tests + eval, tag GitHub |
-| **B** | Annotator `c2` (video state + 4 ảnh landmark: 3 tổng hợp + 1 LaPa bị che) | **Data Engineer / QC Ops**: sanitize PII trong ZIP, chạy `normalize`/`check`/`compare`/`qc`, điền `qc_input_*.yaml` & `qc_form.csv` | 2 ZIP `c2`, `normalized/`, `qc/before`, `qc/after`, `agreement.json`, `qc_summary.json`, `qc_form.csv` |
-| **C** | Annotator `c3` (video state + 4 ảnh landmark: 3 tổng hợp + 1 LaPa biểu cảm mạnh) | **Dev Bonus A (Geometry)** + **Technical Writer** (`submission/report.md`, `submission/README.md`) | 2 ZIP `c3`, `ext_geometry.py` + tests + eval, `report.md`, `README.md` |
-| **D** | **Annotator độc lập (`-r2`)**: video `c1` + 3 ảnh tổng hợp `c1` (**không xem bài A**) | **Reviewer / Adjudicator**: duyệt `report.html`, lập `qc/review_log.csv` (≥ 5 flag), phân xử A–D trên `c1`, nghiệm thu FP/FN của Bonus A & B | 2 ZIP `c1-r2` (`exports/overlap/`), `qc/review_log.csv`, biên bản phân xử A–D |
+| Mã | Thành viên | Pha 1 — Gán nhãn (0:20–1:20) | Pha 2 — QC, Bonus & Nộp bài (1:20–4:00) | Sản phẩm bàn giao |
+|---|---|---|---|---|
+| **A** | **Nguyễn Bá Duy** *(Nhóm trưởng)* | Annotator `c1` (video state + 4 ảnh landmark: 3 tổng hợp + 1 LaPa quay nghiêng) | **Dev Bonus B (Temporal)** + **Release Manager** (gom `submission/`, push, tag `day21-submission`, nộp LMS) | 2 ZIP `c1` (before/after), `ext_temporal.py` + tests + eval, tag GitHub |
+| **B** | **Hoàng Nhật Anh** | Annotator `c2` (video state + 4 ảnh landmark: 3 tổng hợp + 1 LaPa bị che) | **Data Engineer / QC Ops**: sanitize PII trong ZIP, chạy `normalize`/`check`/`compare`/`qc`, điền `qc_input_*.yaml` & `qc_form.csv` | 2 ZIP `c2`, `normalized/`, `qc/before`, `qc/after`, `agreement.json`, `qc_summary.json`, `qc_form.csv` |
+| **C** | **Phạm Mạnh Hùng** | Annotator `c3` (video state + 4 ảnh landmark: 3 tổng hợp + 1 LaPa biểu cảm mạnh) | **Dev Bonus A (Geometry)** + **Technical Writer** (`submission/report.md`, `submission/README.md`) | 2 ZIP `c3`, `ext_geometry.py` + tests + eval, `report.md`, `README.md` |
+| **D** | **Nguyễn Đức Cường** | **Annotator độc lập (`-r2`)**: video `c1` + 3 ảnh tổng hợp `c1` (**không xem bài A — Duy**) | **Reviewer / Adjudicator**: duyệt `report.html`, lập `qc/review_log.csv` (≥ 5 flag), phân xử A–D trên `c1`, nghiệm thu FP/FN của Bonus A & B | 2 ZIP `c1-r2` (`exports/overlap/`), `qc/review_log.csv`, biên bản phân xử A–D |
 
 ---
 
 ## 3. Checklist Theo Từng Mốc Thời Gian
 
 ### Mốc 0 — Trước giờ G (Cả 4 máy)
-- [ ] **A** fork repo thành `K5-<Lop>-Track2-DAY21-<TenNhom>-DMS` (public), thêm quyền push cho B, C, D.
+- [ ] **A (Nguyễn Bá Duy)** fork repo thành `K5-<Lop>-Track2-DAY21-<TenNhom>-DMS` (public), thêm quyền push cho Hoàng Nhật Anh (B), Phạm Mạnh Hùng (C), Nguyễn Đức Cường (D).
 - [ ] Cả 4 clone fork, set `git config user.name` & `git config user.email` (dùng email GitHub `noreply`).
 - [ ] Cả 4 chạy CVAT Community v2.75.0 local (`http://localhost:8080`), tạo PAT có quyền ghi, điền `.env`.
 - [ ] Cả 4 giải nén `day21-gXX-package.zip` tại gốc repo, kiểm tra `data/README_day21-gXX.md` (`driver_id` & tọa độ tâm mặt ảnh LaPa).
@@ -41,17 +41,17 @@
 
 ### Mốc 1 (0:00 – 0:20) — Tạo Task & Luyện Tay E1–E4
 - [ ] Chạy dry-run trước rồi mới `--apply`:
-  - **A**: `python -m dms_lab create-tasks --clips c1 --apply`
-  - **B**: `python -m dms_lab create-tasks --clips c2 --apply`
-  - **C**: `python -m dms_lab create-tasks --clips c3 --apply`
-  - **D**: `python -m dms_lab create-tasks --clips c1 --replica 2 --apply`
+  - **A (Nguyễn Bá Duy)**: `python -m dms_lab create-tasks --clips c1 --apply`
+  - **B (Hoàng Nhật Anh)**: `python -m dms_lab create-tasks --clips c2 --apply`
+  - **C (Phạm Mạnh Hùng)**: `python -m dms_lab create-tasks --clips c3 --apply`
+  - **D (Nguyễn Đức Cường)**: `python -m dms_lab create-tasks --clips c1 --replica 2 --apply`
 - [ ] Thử nhanh E1–E4 (`STUDENT_LAB.md` §5.1): 1 cụm skeleton đúng ID, Group box + 7 cụm, đặt `outside`/`occluded` + `visibility_reason`, đặt event `true`/`false` ở `end+1`.
 
 ### Mốc 2 (0:20 – 1:20) — Gán Nhãn Lần 1 Song Song
 - [ ] **Video (`face_state`):** 1 track duy nhất (`role=driver`, đúng `driver_id`); trái/phải **theo ảnh**; `closed` + `open/half` → `eye=unknown` + `review_reason=asymmetric` + bật `can_review`.
 - [ ] **Event (30 fps):** `eyes_closed` ≥ 16 frame (15 frame = `false`), `yawn` ≥ 30 frame, `phone` ≥ 30 frame; đặt `false` ở `end + 1`; mặt ra khỏi khung → bật `Outside`.
 - [ ] **Landmark (50 điểm, 7 cụm + box `face` chung 1 group):** không xóa điểm, không đặt `(0,0)`; khuất còn ước lượng → `occluded`, mất căn cứ/ngoài ảnh → `outside` + `visibility_reason`.
-- [ ] **Ảnh thật LaPa:** A (c1), B (c2), C (c3) gán đúng mặt có tâm gần điểm chỉ định trong `data/README_day21-gXX.md`.
+- [ ] **Ảnh thật LaPa:** Nguyễn Bá Duy (c1), Hoàng Nhật Anh (c2), Phạm Mạnh Hùng (c3) gán đúng mặt có tâm gần điểm chỉ định trong `data/README_day21-gXX.md`.
 
 ### Mốc 3 (1:20 – 1:45) — Export Lần 1 (`before`) & Gom Bài
 - [ ] **A, B, C** xuất trên máy mình:
@@ -98,8 +98,8 @@
 - [ ] **D + B** hoàn thiện `qc/qc_form.csv`.
 
 ### Mốc 6 (2:50 – 3:35) — Bonus A (Geometry) & Bonus B (Temporal)
-- [ ] **C** triển khai `submission/bonus/ext_geometry.py` (`X_GEOM_CROSSING`, `X_GEOM_INNER_OUTSIDE_OUTER`, `X_GEOM_OPEN_CHAIN_ORDER`) — chuẩn hóa theo IOD/kích thước cụm, không báo nhầm mắt nhắm/môi khép.
-- [ ] **A** triển khai `submission/bonus/ext_temporal.py` (`X_TEMP_FLICKER`, `X_TEMP_NEAR_THRESHOLD`, `X_TEMP_EVENT_SPLIT`, `X_TEMP_STATE_EVENT_DRIFT`) — không báo nhầm chớp mắt 3–6 frame.
+- [ ] **C (Phạm Mạnh Hùng)** triển khai `submission/bonus/ext_geometry.py` (`X_GEOM_CROSSING`, `X_GEOM_INNER_OUTSIDE_OUTER`, `X_GEOM_OPEN_CHAIN_ORDER`) — chuẩn hóa theo IOD/kích thước cụm, không báo nhầm mắt nhắm/môi khép.
+- [ ] **A (Nguyễn Bá Duy)** triển khai `submission/bonus/ext_temporal.py` (`X_TEMP_FLICKER`, `X_TEMP_NEAR_THRESHOLD`, `X_TEMP_EVENT_SPLIT`, `X_TEMP_STATE_EVENT_DRIFT`) — không báo nhầm chớp mắt 3–6 frame.
 - [ ] Viết `submission/bonus/test_bonus.py` (valid + invalid seeded cases), chạy `python -m pytest submission/bonus/test_bonus.py -q`.
 - [ ] Chạy cả 2 extension trên `work/before` và `work/after`:
   ```powershell
@@ -109,8 +109,8 @@
 - [ ] **D** kiểm tra thủ công flag `X_*` để ghi bảng **TP/FP/FN, Precision, Recall, F1** và phân tích FP/FN trong `submission/bonus/EVALUATION.md`.
 
 ### Mốc 7 (3:35 – 4:00) — Báo Cáo, Gom `submission/` & Nộp Tag
-- [ ] **C** viết `submission/README.md` (lệnh tái lập, phiên bản, bảng đóng góp 4 người A/B/C/D) và `submission/report.md` (1–2 trang).
-- [ ] **A** gom bài theo `SUBMISSION.md`:
+- [ ] **C (Phạm Mạnh Hùng)** viết `submission/README.md` (lệnh tái lập, phiên bản, bảng đóng góp 4 người: Nguyễn Bá Duy / Hoàng Nhật Anh / Phạm Mạnh Hùng / Nguyễn Đức Cường) và `submission/report.md` (1–2 trang).
+- [ ] **A (Nguyễn Bá Duy)** gom bài theo `SUBMISSION.md`:
   ```powershell
   New-Item -ItemType Directory -Force -Path 'submission/manifest','submission/exports','submission/normalized','submission/qc' | Out-Null
   Copy-Item -LiteralPath 'data/manifests/clips.csv','data/manifests/frame_map.csv' -Destination 'submission/manifest'
