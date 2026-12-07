@@ -1,0 +1,15 @@
+{
+  "received_cuong_sha256": "08c2de6a1bed94f142e63b8c0f823ae227001374d501a38b841f404747022f7c",
+  "received_statuses": {
+    "confirmed": 4,
+    "false_positive": 2
+  },
+  "current_statuses": {
+    "fixed": 7,
+    "false_positive": 4,
+    "unresolved": 2,
+    "confirmed": 1
+  },
+  "current_technical_reviewer": "Codex hỗ trợ B; received human decisions attributed explicitly",
+  "no_new_human_adjudication_signoff": true
+}

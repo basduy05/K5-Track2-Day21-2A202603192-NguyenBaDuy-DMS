@@ -1,0 +1,279 @@
+{
+  "scope": "public toy fixtures from supplied unit tests only; not group-data precision or recall",
+  "matching": "(rule_id, field) multiset within each scenario",
+  "geometry": {
+    "cases": 11,
+    "tp": 6,
+    "fp": 0,
+    "fn": 0,
+    "tn_cases": 6,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "details": [
+      {
+        "case": "clean",
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "closed_eye_and_lips",
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "swapped_eye",
+        "expected": [
+          [
+            "X_GEOM_CROSSING",
+            "mattrai"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_GEOM_CROSSING",
+            "mattrai"
+          ]
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "inner_lip_outside",
+        "expected": [
+          [
+            "X_GEOM_INNER_OUTSIDE_OUTER",
+            "moitrong"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_GEOM_INNER_OUTSIDE_OUTER",
+            "moitrong"
+          ]
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "reversed_open_chains",
+        "expected": [
+          [
+            "X_GEOM_OPEN_CHAIN_ORDER",
+            "longmaytrai"
+          ],
+          [
+            "X_GEOM_OPEN_CHAIN_ORDER",
+            "songmui"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_GEOM_OPEN_CHAIN_ORDER",
+            "longmaytrai"
+          ],
+          [
+            "X_GEOM_OPEN_CHAIN_ORDER",
+            "songmui"
+          ]
+        ],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "scaled_clean_0.25",
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "scaled_bad_0.25",
+        "expected": [
+          [
+            "X_GEOM_INNER_OUTSIDE_OUTER",
+            "moitrong"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_GEOM_INNER_OUTSIDE_OUTER",
+            "moitrong"
+          ]
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "scaled_clean_3.0",
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "scaled_bad_3.0",
+        "expected": [
+          [
+            "X_GEOM_INNER_OUTSIDE_OUTER",
+            "moitrong"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_GEOM_INNER_OUTSIDE_OUTER",
+            "moitrong"
+          ]
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "rotated_clean",
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "outside_lips",
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    ]
+  },
+  "temporal": {
+    "cases": 6,
+    "tp": 6,
+    "fp": 0,
+    "fn": 0,
+    "tn_cases": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "details": [
+      {
+        "case": "valid_blink_and_event",
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "valid_partial",
+        "expected": [],
+        "predicted": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "flicker",
+        "expected": [
+          [
+            "X_TEMP_FLICKER",
+            "head"
+          ],
+          [
+            "X_TEMP_FLICKER",
+            "mouth"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_TEMP_FLICKER",
+            "mouth"
+          ],
+          [
+            "X_TEMP_FLICKER",
+            "head"
+          ]
+        ],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "near_threshold",
+        "expected": [
+          [
+            "X_TEMP_NEAR_THRESHOLD",
+            "eyes_closed_event"
+          ],
+          [
+            "X_TEMP_NEAR_THRESHOLD",
+            "eyes_closed_event"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_TEMP_NEAR_THRESHOLD",
+            "eyes_closed_event"
+          ],
+          [
+            "X_TEMP_NEAR_THRESHOLD",
+            "eyes_closed_event"
+          ]
+        ],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "split",
+        "expected": [
+          [
+            "X_TEMP_EVENT_SPLIT",
+            "eyes_closed_event"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_TEMP_EVENT_SPLIT",
+            "eyes_closed_event"
+          ]
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case": "drift",
+        "expected": [
+          [
+            "X_TEMP_STATE_EVENT_DRIFT",
+            "eyes_closed_event"
+          ]
+        ],
+        "predicted": [
+          [
+            "X_TEMP_STATE_EVENT_DRIFT",
+            "eyes_closed_event"
+          ]
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    ]
+  },
+  "group_data_metrics": "not_evaluated: no fully adjudicated TP/FP/FN set received"
+}

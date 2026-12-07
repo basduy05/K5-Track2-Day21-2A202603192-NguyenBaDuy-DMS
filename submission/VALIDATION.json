@@ -1,0 +1,52 @@
+{
+  "artifact_validation": "PASS",
+  "source_exports": 14,
+  "export_annotation_signatures_unchanged": true,
+  "raw_and_supplied_sources_unchanged": true,
+  "account_metadata_and_deployment_ids_redacted": true,
+  "no_media_or_credentials_in_current_submission": true,
+  "full_before_after_export_coverage": true,
+  "counts": {
+    "states": 1440,
+    "events": 4,
+    "unknown": 5,
+    "landmarks": 600,
+    "faces": 12
+  },
+  "main_review_rows": 14,
+  "qc_form_rows": 54,
+  "unresolved_state_frames": 91,
+  "adjudication_intervals": 11,
+  "qc_decision": "Hold",
+  "rates_scope": "export consistency only, not semantic accuracy",
+  "extension_read_only_verified": true,
+  "extension_counts": {
+    "geom_before": 0,
+    "geom_after": 0,
+    "temporal_before": 9,
+    "temporal_after": 6
+  },
+  "seeded_metrics_scope": "public toy fixtures only",
+  "git_base": "422918c",
+  "checks": {
+    "preflight": {
+      "checks": 24,
+      "fail": 0,
+      "warn": 0,
+      "cvat": "off"
+    },
+    "pytest": {
+      "passed": 100,
+      "skipped": 1,
+      "seconds": 13.26,
+      "command": "python -m pytest -q tests submission/bonus"
+    },
+    "offline_rehearsal": {
+      "status": "PASS",
+      "run": "20261207T162927Z-rehearse-offline",
+      "scope": "synthetic pipeline fixture only"
+    },
+    "diff_check": "PASS"
+  },
+  "validated_at": "2026-12-07T23:30:46+07:00"
+}

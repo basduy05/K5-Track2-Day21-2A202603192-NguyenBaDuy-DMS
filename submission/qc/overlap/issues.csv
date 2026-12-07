@@ -1,0 +1,2 @@
+issue_id,rule_id,severity,clip_id,source_frame_start,source_frame_end,face_uid,point_id,field,observed,expected,evidence_ref,job_id,review_url,status,reviewer,decision,annotation_version
+EVENT_DURATION-af1e991e14,EVENT_DURATION,review,g01-c1,468,479,,,eyes_closed,"12 frames, partial_start=0 partial_end=1","pending: clip boundary cuts the event; below > 0.5 s (>=16 frames @30fps) — reviewer decides, not a positive",events.csv eyes_closed 468..479,,,open,,,"482b45464e74,482da30879f9"

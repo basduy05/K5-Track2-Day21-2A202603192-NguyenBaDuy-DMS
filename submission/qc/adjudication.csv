@@ -1,0 +1,12 @@
+clip_id,field,start,end,A_value,D_value,status,reviewer,decision,evidence
+g01-c1,eye_left,190,192,half,closed,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,eye_left,197,198,half,closed,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,eye_left,199,229,half,open,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,eye_right,190,192,half,closed,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,eye_right,197,198,half,closed,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,eye,190,192,half,closed,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,eye,197,198,half,closed,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,eye,199,229,half,open,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,mouth,331,359,yawn,other_open,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,gaze,18,35,unknown,road,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication
+g01-c1,eyes_closed_event,140,147,unknown,false,unresolved,,,exports/after c1 vs exports/overlap c1-r2; inspect source video before adjudication

@@ -6,10 +6,10 @@
       "exports": [
         "day21-g01-state-g01-c1.zip!annotations.xml"
       ],
-      "task_id": 71,
+      "task_id": null,
       "segments": [
         [
-          69,
+          null,
           0,
           479
         ]
@@ -24,10 +24,10 @@
       "exports": [
         "day21-g01-state-g01-c2.zip!annotations.xml"
       ],
-      "task_id": 41,
+      "task_id": null,
       "segments": [
         [
-          41,
+          null,
           0,
           479
         ]
@@ -42,10 +42,10 @@
       "exports": [
         "day21-g01-state-g01-c3.zip!annotations.xml"
       ],
-      "task_id": 67,
+      "task_id": null,
       "segments": [
         [
-          67,
+          null,
           0,
           479
         ]
@@ -58,11 +58,11 @@
   "image_tasks": [
     {
       "source": "day21-g01-landmark-g01-c1.zip!annotations.xml",
-      "task_id": 72,
+      "task_id": null,
       "job_id": null,
       "segments": [
         [
-          70,
+          null,
           0,
           3
         ]
@@ -71,11 +71,11 @@
     },
     {
       "source": "day21-g01-landmark-g01-c2.zip!annotations.xml",
-      "task_id": 42,
+      "task_id": null,
       "job_id": null,
       "segments": [
         [
-          42,
+          null,
           0,
           3
         ]
@@ -84,11 +84,11 @@
     },
     {
       "source": "day21-g01-landmark-g01-c3.zip!annotations.xml",
-      "task_id": 68,
+      "task_id": null,
       "job_id": null,
       "segments": [
         [
-          68,
+          null,
           0,
           3
         ]
@@ -98,23 +98,23 @@
   ],
   "tool": "dms_lab 1.1.0",
   "guideline_version": "dms-lab-v1.1",
-  "config": "C:\\Users\\basduy05\\Downloads\\VINAI\\lab\\lab-day21\\K5-Track2-Day21-2A202603192-NguyenBaDuy-DMS\\config\\lab.yaml",
+  "config": "D:\\K5-Track2-Day21-2A202603192-NguyenBaDuy-DMS\\config\\lab.yaml",
   "schema_sha256": {
-    "taxonomy": "8479d7c145e683ff9c68848854a6c9dd02a03fb5d264261198bdc99b91d89ae4",
-    "skeleton": "30bd53afe26e0d5a561c78eadfc644ae2260d55d114206274db8500d66629d52"
+    "taxonomy": "fc5e00b931a45aa2199c5e158bd8734f415e50337c225bab0ca303db5dc906aa",
+    "skeleton": "2432717682291199c4ccca8267427db2965f23f8a93298f582e71913e861c40f"
   },
-  "manifest_dir": "C:\\Users\\basduy05\\Downloads\\VINAI\\lab\\lab-day21\\K5-Track2-Day21-2A202603192-NguyenBaDuy-DMS\\data\\manifests",
+  "manifest_dir": "submission\\manifest",
   "manifest_sha256": {
-    "clips.csv": "68483fe04394573ff2a9e460780261712337c4229d5a1d4c944f45c561cafa82",
-    "frame_map.csv": "d450d9acb202651301ad457f74aa1a7fdffb9a2195f439a34dbda1a50a5cffd4",
-    "assignments.csv": "ec0f43150781c0a323d138ca5cddd581eb2afdb316a828e56492adf9d4e5fce1"
+    "clips.csv": "06f0ff344a2cd7d6b00c37f5d6e206d96b987b5b96fcc7b2d4d3e978685154ac",
+    "frame_map.csv": "120b311876460d619321bd41d7cfbf0c2c6e15263730eddb2dace61412805cec",
+    "assignments.csv": ""
   },
   "inputs": [
     {
       "source": "day21-g01-landmark-g01-c1.zip!annotations.xml",
-      "sha256": "6eb73f9573d0dc84498234e039fd45a8d10cbb300eae1021a77e6ab07573a8ee",
+      "sha256": "5aadd657ac0998e230f318f991fa18918e5030b04093d3e23114f608ec8057fd",
       "kind": "images",
-      "task_id": 72,
+      "task_id": null,
       "job_id": null,
       "task_name": "day21-g01-landmark-g01-c1",
       "frames": [
@@ -124,9 +124,9 @@
     },
     {
       "source": "day21-g01-landmark-g01-c2.zip!annotations.xml",
-      "sha256": "e0e7658d64b3fa4c0b322231e61020ce89024e63caa87c67ad2cbb265e2e37a3",
+      "sha256": "87626738f2400e32fa0efe45f615bd13eeae303e0b00cd955706076119f3ac7b",
       "kind": "images",
-      "task_id": 42,
+      "task_id": null,
       "job_id": null,
       "task_name": "day21-g01-landmark-g01-c2",
       "frames": [
@@ -136,9 +136,9 @@
     },
     {
       "source": "day21-g01-landmark-g01-c3.zip!annotations.xml",
-      "sha256": "642e51767f19e3190e3c86ce0b1c0353191361c862cb2ee949fd7580d8deaa79",
+      "sha256": "606e02def5ad9eba013000eb3eb7f028ca3d1624e24bf8827fd0b6db86d53b33",
       "kind": "images",
-      "task_id": 68,
+      "task_id": null,
       "job_id": null,
       "task_name": "day21-g01-landmark-g01-c3",
       "frames": [
@@ -148,9 +148,9 @@
     },
     {
       "source": "day21-g01-state-g01-c1.zip!annotations.xml",
-      "sha256": "240b21a7cd788673ec13c519fe0cebbe840973b8804cf6a797f26522292341ff",
+      "sha256": "eea856603901f2cdb2adc56c2dae64f70678c95c5c889ab8368c211c667d4386",
       "kind": "video",
-      "task_id": 71,
+      "task_id": null,
       "job_id": null,
       "task_name": "day21-g01-state-g01-c1",
       "frames": [
@@ -160,9 +160,9 @@
     },
     {
       "source": "day21-g01-state-g01-c2.zip!annotations.xml",
-      "sha256": "afe6ac30fb03a6ec9281e87b3e9914f6560c46b86f5d86392a3c9c52c15e2665",
+      "sha256": "0fb3761a279fceca31a3ce8bcde88f81f4b2800100425e38fd1962828c834c56",
       "kind": "video",
-      "task_id": 41,
+      "task_id": null,
       "job_id": null,
       "task_name": "day21-g01-state-g01-c2",
       "frames": [
@@ -172,9 +172,9 @@
     },
     {
       "source": "day21-g01-state-g01-c3.zip!annotations.xml",
-      "sha256": "f653b550e1fec1b8ac2346a52605b7606c992ec9db54e7d1bbb481e0440a45a4",
+      "sha256": "55f2689b639b2fcf71c28abca73e612d1d124bc8abd833f2d43770b87c0d276b",
       "kind": "video",
-      "task_id": 67,
+      "task_id": null,
       "job_id": null,
       "task_name": "day21-g01-state-g01-c3",
       "frames": [

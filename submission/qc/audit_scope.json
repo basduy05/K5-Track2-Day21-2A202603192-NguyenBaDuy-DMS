@@ -1,0 +1,64 @@
+{
+  "reviewer": "Codex hỗ trợ B (kiểm tra cấu trúc và dữ liệu xuất)",
+  "scope": "deterministic export consistency only; not semantic accuracy or adjudicated gold",
+  "state_sample": "visible state frames; driver_id, eye aggregate, required reason/review flag and partial metadata",
+  "landmark_sample": "600 expected IDs per phase; presence, unique group+face and visibility/reason metadata only; not coordinate accuracy",
+  "event_sample": "explicit normalized intervals including one pending boundary interval per phase for audit bookkeeping; pending not positive; no pixel-based missed-event recall",
+  "layers": {
+    "before": {
+      "A_state_frames": {
+        "sample_n": 1432,
+        "confirmed_errors": 484
+      },
+      "A_landmark_points": {
+        "sample_n": 600,
+        "confirmed_errors": 408
+      },
+      "B_events": {
+        "sample_n": 8,
+        "confirmed_errors": 6
+      }
+    },
+    "after": {
+      "A_state_frames": {
+        "sample_n": 1432,
+        "confirmed_errors": 480
+      },
+      "A_landmark_points": {
+        "sample_n": 600,
+        "confirmed_errors": 1
+      },
+      "B_events": {
+        "sample_n": 4,
+        "confirmed_errors": 0
+      }
+    }
+  },
+  "drivers": {
+    "before": {
+      "g01-c1": {
+        "": 480
+      },
+      "g01-c2": {
+        "drv-g01": 480
+      },
+      "g01-c3": {
+        "drv-g01": 480
+      }
+    },
+    "after": {
+      "g01-c1": {
+        "g01-c1": 480
+      },
+      "g01-c2": {
+        "drv-g01": 480
+      },
+      "g01-c3": {
+        "drv-g01": 480
+      }
+    }
+  },
+  "reference_ok": false,
+  "review_complete": false,
+  "unresolved": "A-D state disagreements and c2 estimated-eye position verification have no final sign-off"
+}

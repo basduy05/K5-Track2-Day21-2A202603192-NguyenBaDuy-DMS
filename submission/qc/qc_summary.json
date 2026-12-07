@@ -1,49 +1,48 @@
 {
   "before": {
-    "decision": "Rework (batch)",
+    "decision": "Hold",
     "reasons": [
-      "error rate > 10% in layer(s) ['A_state_frames', 'A_landmark_points', 'B_events']"
+      "no adjudicated reference / gold for the sample"
     ],
     "rates": {
       "A_state_frames": {
-        "n": 1440,
-        "confirmed_errors": 181,
-        "rate": 0.12569444444444444
+        "n": 1432,
+        "confirmed_errors": 484,
+        "rate": 0.33798882681564246
       },
       "A_landmark_points": {
         "n": 600,
-        "confirmed_errors": 421,
-        "rate": 0.7016666666666667
+        "confirmed_errors": 408,
+        "rate": 0.68
       },
       "B_events": {
         "n": 8,
-        "confirmed_errors": 3,
-        "rate": 0.375
+        "confirmed_errors": 6,
+        "rate": 0.75
       }
     }
   },
   "after": {
-    "decision": "Release",
+    "decision": "Hold",
     "reasons": [
-      "every layer <= 5%, no unresolved critical/systemic issue, review complete"
+      "no adjudicated reference / gold for the sample"
     ],
     "rates": {
       "A_state_frames": {
-        "n": 1440,
-        "confirmed_errors": 0,
-        "rate": 0.0
+        "n": 1432,
+        "confirmed_errors": 480,
+        "rate": 0.33519553072625696
       },
       "A_landmark_points": {
         "n": 600,
-        "confirmed_errors": 0,
-        "rate": 0.0
+        "confirmed_errors": 1,
+        "rate": 0.0016666666666666668
       },
       "B_events": {
         "n": 4,
         "confirmed_errors": 0,
         "rate": 0.0
       }
-    },
-    "caveat": "Decision on the checked sample only; not a product/Euro NCAP claim."
+    }
   }
 }

@@ -1,0 +1,160 @@
+{
+  "sources": [
+    {
+      "phase": "before",
+      "file": "day21-g01-state-g01-c1.zip",
+      "origin": "Duy c1 earlier supplied ZIP",
+      "source_zip_sha256": "3c86343591d1ac72af1ab4d4ba5de1211d95f8030e5a4a37b37077d9507ea26d",
+      "public_zip_sha256": "e42ca7375f81792121c5fa47d301cde89275b5d11f6d1dceaa398c239ee675b2",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 2,
+      "deployment_ids_redacted": true,
+      "frame_count": 480
+    },
+    {
+      "phase": "before",
+      "file": "day21-g01-landmark-g01-c1.zip",
+      "origin": "Duy c1 earlier supplied ZIP",
+      "source_zip_sha256": "9638675b74f0e9d1b66ec6995e70e3674e09803cd5225fcd670682b888c7bbde",
+      "public_zip_sha256": "136ae7b8dafb5be75555c4810314b3b7dd5d32b1022abbd6ad7214c9c24ad6c7",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 2,
+      "deployment_ids_redacted": true,
+      "frame_count": 4
+    },
+    {
+      "phase": "after",
+      "file": "day21-g01-state-g01-c1.zip",
+      "origin": "Duy c1 later supplied ZIP",
+      "source_zip_sha256": "74166d35940d71e5de989988fb6feee7b9561b47b50bc4cd82b1cad355ab7d61",
+      "public_zip_sha256": "cb0f1e47d2f05856629070b09ceecc7728169ec6d8334c3497c717fee5d5c30e",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 2,
+      "deployment_ids_redacted": true,
+      "frame_count": 480
+    },
+    {
+      "phase": "after",
+      "file": "day21-g01-landmark-g01-c1.zip",
+      "origin": "Duy c1 later supplied ZIP",
+      "source_zip_sha256": "e4989f9fc74c9405e432ced94a1fb0df0a31b8d687025c655e3af432671bbee9",
+      "public_zip_sha256": "d37b60ac11d523e31bb6d7e1cf58ff32308c4f641a412826dabc65d9d4b18972",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 2,
+      "deployment_ids_redacted": true,
+      "frame_count": 4
+    },
+    {
+      "phase": "before",
+      "file": "day21-g01-state-g01-c2.zip",
+      "origin": "B c2 before original",
+      "source_zip_sha256": "0bae53a560e1f8c1a26495af6d87e1df33b337c51499c453d21e53cdaebc84a5",
+      "public_zip_sha256": "1005e646658e86ea09672d5a9d6c950debc080a17c4e32853934411280bf6e5e",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 1,
+      "deployment_ids_redacted": true,
+      "frame_count": 480
+    },
+    {
+      "phase": "before",
+      "file": "day21-g01-landmark-g01-c2.zip",
+      "origin": "B c2 before original",
+      "source_zip_sha256": "d03aca65ac9e4062df9c67b14628604cea5fba5b4ddc61c918ed199f8e25fe8d",
+      "public_zip_sha256": "c9cf5cd37879a931927aa46a0d355ca5cbc10636be9b0a07bb189e2ec6a954f2",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 1,
+      "deployment_ids_redacted": true,
+      "frame_count": 4
+    },
+    {
+      "phase": "after",
+      "file": "day21-g01-state-g01-c2.zip",
+      "origin": "B c2 after snapshot 2026-12-07T17:58:22+07:00",
+      "source_zip_sha256": "211c817efb91fc102deecf4a226fd7ed8635da5ff04a8010a36699e8adb1e182",
+      "public_zip_sha256": "f8232d72e8e7db312e216d761f8f0d79ec58d6013aa5ad7cbb9e05c427de6af2",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 1,
+      "deployment_ids_redacted": true,
+      "frame_count": 480
+    },
+    {
+      "phase": "after",
+      "file": "day21-g01-landmark-g01-c2.zip",
+      "origin": "B c2 after snapshot 2026-12-07T17:58:22+07:00",
+      "source_zip_sha256": "aaa5ee6b17308304d169a8d5e0abd84a2310ab4283e9895edee418cb5e51e15f",
+      "public_zip_sha256": "31ebf5dc4b9265100ecbe472ab011611d3cff41e2aee3bb0ccaf0916228d8c91",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 1,
+      "deployment_ids_redacted": true,
+      "frame_count": 4
+    },
+    {
+      "phase": "before",
+      "file": "day21-g01-state-g01-c3.zip",
+      "origin": "Hung handoff before",
+      "source_zip_sha256": "b10e2c6c9b10a617f1230d97512c8f838230e7a1f10307bf8e97640b6fbaaba9",
+      "public_zip_sha256": "07616b7c8b2ce2c9e5e0b97dffa70dfc9ae227c1f1bed290dd80f6863a99c42e",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 0,
+      "deployment_ids_redacted": true,
+      "frame_count": 480
+    },
+    {
+      "phase": "before",
+      "file": "day21-g01-landmark-g01-c3.zip",
+      "origin": "Hung handoff before",
+      "source_zip_sha256": "7bfb42ebf5c3d15d6cc4baf26dfe0b7ef2805a00748667ab32b540d4b9cb7e94",
+      "public_zip_sha256": "798b66e6e011c77be47f68e89a836b6b79489c128e3b642b58bbb7aec4d751b0",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 0,
+      "deployment_ids_redacted": true,
+      "frame_count": 4
+    },
+    {
+      "phase": "after",
+      "file": "day21-g01-state-g01-c3.zip",
+      "origin": "Hung handoff after",
+      "source_zip_sha256": "b10e2c6c9b10a617f1230d97512c8f838230e7a1f10307bf8e97640b6fbaaba9",
+      "public_zip_sha256": "07616b7c8b2ce2c9e5e0b97dffa70dfc9ae227c1f1bed290dd80f6863a99c42e",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 0,
+      "deployment_ids_redacted": true,
+      "frame_count": 480
+    },
+    {
+      "phase": "after",
+      "file": "day21-g01-landmark-g01-c3.zip",
+      "origin": "Hung handoff after",
+      "source_zip_sha256": "4b753b6c28d17fe4ff1e924e4b961af7d087629f7843f10625b50e99ab0e480b",
+      "public_zip_sha256": "99dc94d28990bbb9a3fa5e7f790125f5b0e502a3ee02b7f2aa5b1929cbc3bbe7",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 0,
+      "deployment_ids_redacted": true,
+      "frame_count": 4
+    },
+    {
+      "phase": "overlap",
+      "file": "day21-g01-state-g01-c1-r2.zip",
+      "origin": "Cuong independent c1-r2 supplied ZIP",
+      "source_zip_sha256": "02217ca1dab4d8888925185efa3f164d1d37377db964772ffd0fa51484f9cd1b",
+      "public_zip_sha256": "d8fb6ee0a45b2e1c8f1b6489d5024bcef52d7fc9f20ef5308896c0c1bf78699a",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 0,
+      "deployment_ids_redacted": true,
+      "frame_count": 480
+    },
+    {
+      "phase": "overlap",
+      "file": "day21-g01-landmark-g01-c1-r2.zip",
+      "origin": "Cuong independent c1-r2 supplied ZIP",
+      "source_zip_sha256": "cacf2d400d42c51437b75ede2fee9785b960b08f21649ea3e7a0498a2bfa237a",
+      "public_zip_sha256": "30f08c37914e6411c796e4c21bd1ad955ded50e31e406a5a35d73d6e51d9910d",
+      "annotation_signature_unchanged": true,
+      "account_fields_cleared": 0,
+      "deployment_ids_redacted": true,
+      "frame_count": 3
+    }
+  ],
+  "metadata_policy": "owner/assignee and deployment IDs redacted on copies; all labels, attributes, frames and geometry preserved",
+  "supplied_c1_used_without_label_edits": true
+}

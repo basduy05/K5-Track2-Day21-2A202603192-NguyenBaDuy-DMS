@@ -1,0 +1,22 @@
+layers:
+- name: A_state_frames
+  sample_n: 1432
+  confirmed_errors: 480
+  systemic: true
+- name: A_landmark_points
+  sample_n: 600
+  confirmed_errors: 1
+  systemic: false
+- name: B_events
+  sample_n: 4
+  confirmed_errors: 0
+  systemic: false
+permission_ok: true
+reference_ok: false
+guideline_ok: true
+coverage_ok: true
+review_complete: false
+notes:
+- Rates apply only to audited export-consistency units, not accuracy.
+- No A-D adjudication sign-off received; keep Hold.
+- c1 driver_id and partial_event metadata remain as explicitly accepted by the user.
