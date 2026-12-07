@@ -69,11 +69,10 @@ Chạy `pytest`: **7/7 PASS (0.10 s)**.
 | `X_TEMP_NEAR_THRESHOLD` | `18..33` | `eye=closed` đúng 16f (`eyes_closed_event=['true']`) | **Review notice / FP** (nhãn đúng ngưỡng) | Giữ đúng (`review` biên) |
 | `X_TEMP_NEAR_THRESHOLD` | `278..293` | `eye=closed` đúng 16f (`eyes_closed_event=['true']`) | **Review notice / FP** (nhãn đúng ngưỡng) | Giữ đúng (`review` biên) |
 
-- **Tổng kết trên dữ liệu thật `g01-c1` (`before`):**
-  - Tổng cờ phát ra: **6** (`3 DRIFT` + `3 NEAR_THRESHOLD`).
-  - Nếu tính chặt theo lỗi thật cần sửa: **TP = 4**, **FP = 2** (2 cờ cảnh báo biên 16f mà nhãn đã đúng), **FN = 0** (trong phạm vi các lỗi thời gian biên) → **Precision = 66,7% (4/6)**, **Recall = 100%**.
-  - Riêng nhóm luật `X_TEMP_STATE_EVENT_DRIFT`: **Precision = 100% (3/3)** và giảm từ **3 → 0** sau khi sửa trên CVAT.
-  - Tổng lỗi nền của `g01-c1` giảm từ **21 flags (17 error)** xuống **3 flags (0 error, 3 review hợp lệ)**.
+- **Tổng kết trên toàn bộ dữ liệu gộp nhóm `g01` (3 clip, 1.440 frames):**
+  - `work/before`: **9 flags** (6 trên `c1` + 1 trên `c2` `phone` 29f + 2 trên `c3` `yawn` 30f và `eyes_closed` 15f).
+  - `work/after`: **6 flags** — toàn bộ **3/3 lỗi lệch biên `X_TEMP_STATE_EVENT_DRIFT`** trên `c1` đã biến mất (`3 → 0`), lỗi `yawn` 29f trên `c1` đã sửa từ `true → false`; 6 flag còn lại đều là cờ nhắc kiểm biên sát ngưỡng (15f/16f/29f/30f) mà nhãn đã khớp thực tế.
+  - Tổng lỗi nền của cả nhóm giảm từ **33 flags (`23 error`)** xuống **7 flags (`0 error`, `7 review` hợp lệ)**.
 
 ---
 

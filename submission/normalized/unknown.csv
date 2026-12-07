@@ -1,0 +1,6 @@
+clip_id,driver_id,field,start,end,reason
+g01-c1,g01-c1,eye,140,147,asymmetric
+g01-c1,g01-c1,gaze,18,35,occlusion
+g01-c1,g01-c1,eyes_closed_event,140,147,asymmetric
+g01-c2,drv-g01,gaze,334,337,ambiguous_target
+g01-c2,drv-g01,track,118,125,outside
