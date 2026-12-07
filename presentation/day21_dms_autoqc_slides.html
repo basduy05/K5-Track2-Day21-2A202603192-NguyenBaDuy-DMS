@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 21 DMS — Kiến Trúc, Bối Cảnh &amp; Lợi Ích Auto-QC (Nhóm g01)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-outer: #dbe4ef;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-body: #334155;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-soft: #e0f2fe;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --ok: #059669;
+      --ok-soft: #d1fae5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow: 0 3px 14px rgba(15, 23, 42, 0.055);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.3s ease;
+      z-index: 1000;
+    }
+
+    .slide-deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    @media (min-width: 900px) {
+      .slide-deck {
+        max-width: calc(100vh * 16 / 9);
+        max-height: calc(100vw * 9 / 16);
+        margin: auto;
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.14);
+      }
+    }
+
+    :fullscreen .slide-deck, :-webkit-full-screen .slide-deck {
+      max-width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+      border: none;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 92% 8%, rgba(2, 132, 199, 0.07), transparent 40%),
+        radial-gradient(circle at 6% 92%, rgba(79, 70, 229, 0.055), transparent 42%),
+        var(--bg);
+      padding: 28px 42px 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease;
+      overflow-y: auto;
+    }
+    .slide.active { opacity: 1; visibility: visible; }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 3vw, 40px);
+      line-height: 1.15;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+    h1 .grad {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: clamp(19px, 2.15vw, 27px);
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      font-size: clamp(12px, 1.08vw, 13.8px);
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    p, li {
+      font-size: clamp(11.5px, 1.02vw, 13.5px);
+      line-height: 1.48;
+      color: var(--text-body);
+      font-weight: 500;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; width: 100%; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; width: 100%; }
+    .hero-split { display: grid; grid-template-columns: 1.32fr 0.95fr; gap: 22px; align-items: center; width: 100%; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      transition: all 0.18s ease;
+    }
+    .card.highlight {
+      border-color: rgba(2, 132, 199, 0.35);
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    }
+    .card.ok-card {
+      border-color: rgba(5, 150, 105, 0.32);
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+    }
+    .card.selectable, .pipe-step.selectable {
+      cursor: pointer;
+    }
+    .card.selectable:hover, .pipe-step.selectable:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .card.selected, .pipe-step.selected {
+      border-color: var(--primary) !important;
+      background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 100%) !important;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.16);
+    }
+
+    /* Inline Detail Cell (Below cards — NO popup!) */
+    .detail-cell {
+      margin-top: 11px;
+      background: #ffffff;
+      border: 1.5px solid rgba(2, 132, 199, 0.4);
+      border-left: 5px solid var(--primary);
+      border-radius: 11px;
+      padding: 12px 16px;
+      box-shadow: 0 6px 22px rgba(2, 132, 199, 0.09);
+      width: 100%;
+    }
+    .detail-cell-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .detail-cell-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .detail-cell-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .detail-box {
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .detail-box strong.lbl {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    /* Crisp Pure-HTML/CSS Math Typography (Never breaks offline or shows raw $) */
+    .math-inline {
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 1.04em;
+      white-space: nowrap;
+    }
+    .math-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      margin: 4px 0;
+    }
+    .math-block .rm, .math-inline .rm { font-style: normal; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.9em; }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.15;
+    }
+    .math-frac .num {
+      border-bottom: 1.5px solid #0f172a;
+      padding: 0 4px 2px;
+      font-size: 0.92em;
+    }
+    .math-frac .den {
+      padding: 2px 4px 0;
+      font-size: 0.92em;
+    }
+
+    .stat-num {
+      font-size: clamp(22px, 2.2vw, 30px);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+    .stat-num.ok { color: var(--ok); }
+    .stat-num.warn { color: var(--warn); }
+    .stat-num.danger { color: var(--danger); }
+
+    ul { padding-left: 17px; }
+    li { margin-bottom: 4px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent); }
+
+    code {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      background: var(--surface-soft);
+      color: #0369a1;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.87em;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: clamp(11px, 0.98vw, 12.8px); }
+    th, td { text-align: left; padding: 6.5px 9px; border-bottom: 1px solid var(--border-soft); }
+    th { color: var(--text); font-weight: 800; background: var(--surface-soft); }
+
+    .cite {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: auto;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-soft);
+      font-weight: 500;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 245px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .pipe-box { display: flex; align-items: stretch; gap: 7px; margin-top: 2px; }
+    .pipe-step {
+      flex: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow);
+      transition: all 0.18s;
+    }
+    .pipe-arrow { display: flex; align-items: center; color: var(--primary); font-size: 18px; font-weight: 800; }
+
+    /* Dynamic Frame Simulator (Slide 3) */
+    .sim-controls { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 9px; }
+    .sim-btn {
+      font-family: 'Manrope', sans-serif;
+      font-size: 11.8px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-body);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .sim-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .sim-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .timeline-box {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+    }
+    .track-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+    .track-label { width: 114px; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .frame-strip { flex: 1; display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; }
+    .frame-cell {
+      height: 26px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .frame-cell.open { background: #e0f2fe; color: #0369a1; }
+    .frame-cell.closed { background: #c7d2fe; color: #3730a3; }
+    .frame-cell.ev-true { background: #a7f3d0; color: #065f46; }
+    .frame-cell.ev-false { background: #f1f5f9; color: #94a3b8; }
+    .frame-cell.bug {
+      background: #fecaca; color: #991b1b; border: 2px solid #dc2626;
+      animation: pulseBug 1.2s infinite;
+    }
+    .frame-cell.scanning { outline: 2px solid #0284c7; transform: translateY(-2px); }
+    @keyframes pulseBug {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); }
+    }
+
+    .cascade-flow { stroke-dasharray: 8 6; animation: dashMove 1.4s linear infinite; }
+    @keyframes dashMove { to { stroke-dashoffset: -28; } }
+    .pulse-node { animation: nodePulse 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes nodePulse { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.22); } }
+    .scan-line { animation: scanY 3.2s ease-in-out infinite; }
+    @keyframes scanY { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(155px); } }
+
+    /* Navigation + Fullscreen */
+    .nav-controls {
+      position: fixed;
+      bottom: 12px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+    }
+    .nav-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 28px;
+      min-width: 28px;
+      padding: 0 9px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12px;
+      font-family: 'Manrope', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .nav-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slide-counter { font-size: 11.5px; color: var(--muted); font-weight: 800; min-width: 48px; text-align: center; }
+
+    .ref-list { list-style: decimal; padding-left: 19px; }
+    .ref-list li { font-size: clamp(10.8px, 0.98vw, 12.6px); margin-bottom: 4px; color: var(--text-body); }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="slide-deck" id="deck">
+
+    <!-- SLIDE 1: TITLE + ANIMATED DMS HUD -->
+    <section class="slide active" style="justify-content:center;">
+      <div class="hero-split">
+        <div>
+          <div class="eyebrow">K5 · Track 2 · Day 21 — Driver Monitoring System (DMS)</div>
+          <h1>Kiến Trúc, Bối Cảnh &amp; Lợi Ích<br/><span class="grad">Auto-QC Chuỗi Thời Gian DMS</span></h1>
+          <p class="lead" style="font-size:14.5px;margin-bottom:14px;">
+            Hệ thống kiểm toán nhãn chỉ đọc (<strong>Fail-Closed Read-Only QC</strong>), quy trình đo đồng thuận độc lập 4 thành viên và module mở rộng <strong>Bonus B — Temporal Auto-QC</strong> xây dựng trên 9 công trình khoa học bình duyệt.
+          </p>
+          <div class="grid-2" style="gap:9px;">
+            <div class="card highlight" style="padding:9px 12px;">
+              <span class="badge">A · Nhóm trưởng</span>
+              <h3>Nguyễn Bá Duy</h3>
+              <p style="font-size:11.8px;color:var(--muted);">Gán clip c1 + 4 ảnh · Code Bonus B (Temporal) · Gom bài &amp; Tag</p>
+            </div>
+            <div class="card" style="padding:9px 12px;">
+              <span class="badge accent">B · Data Eng / QC</span>
+              <h3>Hoàng Nhật Anh</h3>
+              <p style="font-size:11.8px;color:var(--muted);">Gán clip c2 + 4 ảnh · Lọc PII ZIP · Chạy normalize/check/qc</p>
+            </div>
+            <div class="card" style="padding:9px 12px;">
+              <span class="badge ok">C · Dev &amp; Writer</span>
+              <h3>Phạm Mạnh Hùng</h3>
+              <p style="font-size:11.8px;color:var(--muted);">Gán clip c3 + 4 ảnh · Code Bonus A (Geometry) · Viết Report</p>
+            </div>
+            <div class="card" style="padding:9px 12px;">
+              <span class="badge warn">D · Adjudicator</span>
+              <h3>Nguyễn Đức Cường</h3>
+              <p style="font-size:11.8px;color:var(--muted);">Gán độc lập c1-r2 · Review flag &amp; phân xử bất đồng A–D</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:14px;background:linear-gradient(160deg,#f0f9ff 0%,#ffffff 60%,#eef2ff 100%);border-color:rgba(2,132,199,0.3);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="badge ok" style="margin:0;">● 30 FPS · AUTO-QC ACTIVE</span>
+            <span style="font-size:11px;font-weight:700;color:var(--muted);">50 Landmarks · 3 Events</span>
+          </div>
+          <svg viewBox="0 0 320 270" style="width:100%;height:auto;display:block;">
+            <rect x="64" y="32" width="192" height="202" rx="14" fill="#ffffff" fill-opacity="0.78" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4"/>
+            <path d="M64 52 V32 H84 M236 32 H256 V52 M64 214 V234 H84 M236 234 H256 V214" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="68" y1="42" x2="252" y2="42" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.7" class="scan-line"/>
+            <ellipse cx="160" cy="134" rx="64" ry="82" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+            <path d="M110 98 Q127 90 144 96" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M176 96 Q193 90 210 98" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M112 116 Q128 106 144 116 Q128 126 112 116 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <path d="M176 116 Q192 106 208 116 Q192 126 176 116 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <circle cx="128" cy="116" r="4" fill="#0f172a"/>
+            <circle cx="192" cy="116" r="4" fill="#0f172a"/>
+            <line x1="128" y1="116" x2="128" y2="78" stroke="#059669" stroke-width="1.6" class="cascade-flow"/>
+            <line x1="192" y1="116" x2="192" y2="78" stroke="#059669" stroke-width="1.6" class="cascade-flow"/>
+            <line x1="160" y1="106" x2="160" y2="146" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M132 172 Q160 160 188 172 Q160 188 132 172 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <path d="M142 172 Q160 168 178 172 Q160 178 142 172 Z" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+            <g fill="#0284c7">
+              <circle cx="112" cy="116" r="3" class="pulse-node"/><circle cx="144" cy="116" r="3" class="pulse-node"/>
+              <circle cx="176" cy="116" r="3" class="pulse-node"/><circle cx="208" cy="116" r="3" class="pulse-node"/>
+              <circle cx="160" cy="146" r="3" class="pulse-node"/>
+              <circle cx="132" cy="172" r="3" fill="#d97706" class="pulse-node"/><circle cx="188" cy="172" r="3" fill="#d97706" class="pulse-node"/>
+            </g>
+            <rect x="8" y="242" width="96" height="22" rx="6" fill="#d1fae5"/>
+            <text x="56" y="257" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="800" font-family="Manrope">eye: open (OK)</text>
+            <rect x="112" y="242" width="96" height="22" rx="6" fill="#e0f2fe"/>
+            <text x="160" y="257" text-anchor="middle" fill="#0369a1" font-size="10.5" font-weight="800" font-family="Manrope">gaze: road</text>
+            <rect x="216" y="242" width="96" height="22" rx="6" fill="#eef2ff"/>
+            <text x="264" y="257" text-anchor="middle" fill="#3730a3" font-size="10.5" font-weight="800" font-family="Manrope">50/50 pts</text>
+          </svg>
+        </div>
+      </div>
+      <div class="cite">Nhóm g01 · Schema dms-lab-v1.1 · Mỗi slide đều tự đầy đủ nội dung đọc hiểu · Bấm vào các thẻ tương tác để xem phân tích sâu ngay bên dưới · Phím F bật Toàn màn hình</div>
+    </section>
+
+    <!-- SLIDE 2: DETAILED CONTEXT + INLINE DETAIL CELL -->
+    <section class="slide">
+      <div class="eyebrow">01 · Bối cảnh chi tiết của vấn đề</div>
+      <h2>Vì Sao Gán Nhãn Video DMS Thủ Công Rất Dễ Sai Lệch &amp; Cần Auto-QC?</h2>
+      <p class="lead">Tóm tắt: Một mô hình giám sát tài xế (DMS) an toàn phụ thuộc hoàn toàn vào ranh giới thời gian chính xác từng frame. Khi con người gán thủ công hàng nghìn frame trên CVAT, 4 lỗi hệ thống dưới đây gần như chắc chắn xảy ra.</p>
+
+      <div class="grid-4" data-group="s2">
+        <div class="card selectable selected" data-target="s2-detail" data-key="s2-ncap">
+          <span class="badge danger">1 · Chuẩn Euro NCAP</span>
+          <h3>Áp lực an toàn 2023–2026</h3>
+          <p>Xe mới bắt buộc dùng camera giám sát trực tiếp xao nhãng (&gt;1s), điện thoại và microsleep với độ trễ cảnh báo cực nhỏ [3].</p>
+        </div>
+        <div class="card selectable" data-target="s2-detail" data-key="s2-load">
+          <span class="badge warn">2 · Tải nhận thức</span>
+          <h3>1.440 frame &amp; 600 điểm mốc</h3>
+          <p>3 clip × 480 frame × 10+ thuộc tính keyframe + 12 ảnh × 50 điểm (gồm 3 ảnh thật LaPa) khiến mắt rất nhanh mỏi khi đếm frame.</p>
+        </div>
+        <div class="card selectable" data-target="s2-detail" data-key="s2-cascade">
+          <span class="badge">3 · Data Cascades</span>
+          <h3>92% dự án AI vấp lỗi dữ liệu</h3>
+          <p>Sambasivan et al. (CHI 2021): sai sót nhỏ ở khâu gán nhãn tích tụ thành nợ kỹ thuật làm sụp đổ mô hình triển khai [1].</p>
+        </div>
+        <div class="card selectable" data-target="s2-detail" data-key="s2-bugs">
+          <span class="badge accent">4 · Điểm mù CVAT</span>
+          <h3>4 lỗi thao tác kinh điển</h3>
+          <p>Flicker 1–2f, quên quy tắc <code>end+1</code>, nhầm ranh giới 15 vs 16 frame và đứt sự kiện 1–3f do thiếu keyframe nội suy.</p>
+        </div>
+      </div>
+
+      <!-- Inline Detail Cell right below -->
+      <div class="detail-cell" id="s2-detail"></div>
+
+      <div class="cite">Bấm vào 4 thẻ phía trên để đổi nội dung phân tích chi tiết ở khung bên dưới · Nguồn: Sambasivan et al. (CHI 2021) [1]; Euro NCAP DSM [3]; Caffier et al. (2003) [5].</div>
+    </section>
+
+    <!-- SLIDE 3: INTERACTIVE 30 FPS SIMULATOR WITH INLINE EXPLANATION -->
+    <section class="slide">
+      <div class="eyebrow">02 · Minh họa động trực tiếp (30 FPS Timeline Simulator)</div>
+      <h2>Mô Phỏng Cách <code>ext_temporal.py</code> Phân Biệt Nhãn Đúng vs 3 Lỗi Thời Gian</h2>
+      <p class="lead">Con trỏ màu xanh đang quét liên tục qua 24 frame mẫu ở tốc độ 30 fps (mỗi ô = 1 frame ≈ 33,3 ms). Bấm 4 nút bên dưới để xem ngay sự khác biệt giữa chớp mắt hợp lệ và lỗi nhãn.</p>
+
+      <div class="sim-controls" id="simControls">
+        <button class="sim-btn active" data-mode="blink">1. Chớp mắt chuẩn (4f — Hợp lệ, 0 Flag)</button>
+        <button class="sim-btn" data-mode="flicker">2. Lỗi Flicker 1f (X_TEMP_FLICKER)</button>
+        <button class="sim-btn" data-mode="drift">3. Lỗi quên end+1 (X_TEMP_STATE_EVENT_DRIFT)</button>
+        <button class="sim-btn" data-mode="split">4. Lỗi đứt sự kiện 2f (X_TEMP_EVENT_SPLIT)</button>
+      </div>
+
+      <div class="timeline-box">
+        <div class="track-row">
+          <div class="track-label">State (eye/head)</div>
+          <div class="frame-strip" id="stateStrip"></div>
+        </div>
+        <div class="track-row" style="margin-bottom:0;">
+          <div class="track-label">Event (true/false)</div>
+          <div class="frame-strip" id="eventStrip"></div>
+        </div>
+      </div>
+
+      <div class="detail-cell" id="simExplanation" style="margin-top:11px;"></div>
+
+      <div class="cite">Ký hiệu ô: O = open, C = closed, F = false/front, T = event true, ô đỏ nhấp nháy = vị trí lỗi mà Bonus B tự động khoanh vùng.</div>
+    </section>
+
+    <!-- SLIDE 4: DATA CASCADE SVG + INLINE DETAIL CELL -->
+    <section class="slide">
+      <div class="eyebrow">03 · Cơ chế lan truyền lỗi &amp; Triết lý Zero Auto-Mutate</div>
+      <h2>Ngăn Chặn "Thác Lỗi Dữ Liệu" Bằng Kiểm Toán Chỉ Đọc (Human-in-the-Loop)</h2>
+      <p class="lead">Tóm tắt: Thay vì để lỗi 1 frame trôi thẳng vào tập huấn luyện (hoặc dùng script tự sửa mù làm sai lệch dữ liệu gốc), hệ thống chỉ phát cờ có bằng chứng để Reviewer xác nhận và sửa trực tiếp trên CVAT.</p>
+
+      <div class="card" style="padding:12px 16px;margin-bottom:10px;">
+        <svg viewBox="0 0 960 176" style="width:100%;height:auto;display:block;">
+          <text x="12" y="16" fill="#dc2626" font-size="11.5" font-weight="800" font-family="Manrope">KHÔNG CÓ AUTO-QC → THÁC LỖI DỮ LIỆU (SAMBASIVAN ET AL., CHI 2021)</text>
+          <rect x="12" y="24" width="185" height="48" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="104" y="44" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800" font-family="Manrope">Lỗi 1 frame trên CVAT</text>
+          <text x="104" y="61" text-anchor="middle" fill="#7f1d1d" font-size="10.5" font-family="Manrope">Quên end+1 / Flicker 1f</text>
+          <line x1="197" y1="48" x2="255" y2="48" stroke="#dc2626" stroke-width="2.5" class="cascade-flow"/><polygon points="255,43 265,48 255,53" fill="#dc2626"/>
+          <rect x="267" y="24" width="200" height="48" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="367" y="44" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800" font-family="Manrope">Nhãn nhiễu lọt Dataset</text>
+          <text x="367" y="61" text-anchor="middle" fill="#7f1d1d" font-size="10.5" font-family="Manrope">15f gán nhầm eyes_closed</text>
+          <line x1="467" y1="48" x2="525" y2="48" stroke="#dc2626" stroke-width="2.5" class="cascade-flow"/><polygon points="525,43 535,48 525,53" fill="#dc2626"/>
+          <rect x="537" y="24" width="190" height="48" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="632" y="44" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800" font-family="Manrope">Model học sai ranh giới</text>
+          <text x="632" y="61" text-anchor="middle" fill="#7f1d1d" font-size="10.5" font-family="Manrope">Nhầm chớp mắt với buồn ngủ</text>
+          <line x1="727" y1="48" x2="775" y2="48" stroke="#dc2626" stroke-width="2.5" class="cascade-flow"/><polygon points="775,43 785,48 775,53" fill="#dc2626"/>
+          <rect x="787" y="24" width="160" height="48" rx="8" fill="#dc2626"/>
+          <text x="867" y="44" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" font-family="Manrope">Rủi ro trên xe thật</text>
+          <text x="867" y="61" text-anchor="middle" fill="#fee2e2" font-size="10.5" font-family="Manrope">Báo giả / Bỏ sót ngủ gật</text>
+
+          <text x="12" y="102" fill="#059669" font-size="11.5" font-weight="800" font-family="Manrope">CÓ AUTO-QC CHỈ ĐỌC + HUMAN-IN-THE-LOOP (NORTHCUTT ET AL., JAIR 2021)</text>
+          <rect x="12" y="110" width="185" height="48" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="104" y="130" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="800" font-family="Manrope">Export ZIP gốc (Read-Only)</text>
+          <text x="104" y="147" text-anchor="middle" fill="#334155" font-size="10.5" font-family="Manrope">Bất biến, không sửa raw</text>
+          <line x1="197" y1="134" x2="255" y2="134" stroke="#059669" stroke-width="2.5" class="cascade-flow"/><polygon points="255,129 265,134 255,139" fill="#059669"/>
+          <rect x="267" y="110" width="200" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="367" y="130" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800" font-family="Manrope">24 luật nền + Bonus A &amp; B</text>
+          <text x="367" y="147" text-anchor="middle" fill="#047857" font-size="10.5" font-family="Manrope">Phát cờ SHA-1 kèm clip/frame</text>
+          <line x1="467" y1="134" x2="525" y2="134" stroke="#059669" stroke-width="2.5" class="cascade-flow"/><polygon points="525,129 535,134 525,139" fill="#059669"/>
+          <rect x="537" y="110" width="190" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <text x="632" y="130" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800" font-family="Manrope">Reviewer duyệt &amp; sửa CVAT</text>
+          <text x="632" y="147" text-anchor="middle" fill="#047857" font-size="10.5" font-family="Manrope">Ghi review_log.csv có chứng cứ</text>
+          <line x1="727" y1="134" x2="775" y2="134" stroke="#059669" stroke-width="2.5" class="cascade-flow"/><polygon points="775,129 785,134 775,139" fill="#059669"/>
+          <rect x="787" y="110" width="160" height="48" rx="8" fill="#059669"/>
+          <text x="867" y="130" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" font-family="Manrope">Release Đạt Chuẩn</text>
+          <text x="867" y="147" text-anchor="middle" fill="#d1fae5" font-size="10.5" font-family="Manrope">≤ 5% lỗi trên cả 3 tầng</text>
+        </svg>
+      </div>
+
+      <div class="grid-2" data-group="s4">
+        <div class="card selectable selected" data-target="s4-detail" data-key="s4-nomutate">
+          <h3>Nguyên tắc 1: Tại sao tuyệt đối "Zero Auto-Mutate"?</h3>
+          <p>Công cụ chỉ gắn cờ nghi vấn — tuyệt đối không tự ý sửa CSV, vì chỉ con người xem video mới biết lỗi gốc nằm ở <code>state</code> hay <code>event</code> [2].</p>
+        </div>
+        <div class="card selectable" data-target="s4-detail" data-key="s4-loop">
+          <h3>Nguyên tắc 2: Đóng vòng Before → Review → Fix → After</h3>
+          <p>Mọi sửa đổi phải thực hiện trên CVAT, xuất ra thư mục mới <code>exports/after/</code> để chứng minh số lỗi giảm bằng dữ liệu đối chứng.</p>
+        </div>
+      </div>
+
+      <div class="detail-cell" id="s4-detail"></div>
+      <div class="cite">Nguồn: Sambasivan et al. (CHI 2021) [1]; Northcutt, Jiang &amp; Chuang (JAIR 2021) [2].</div>
+    </section>
+
+    <!-- SLIDE 5: 4-LAYER ARCHITECTURE + INLINE DETAIL CELL -->
+    <section class="slide">
+      <div class="eyebrow">04 · Kiến trúc tổng thể hệ thống (Bấm chọn từng tầng để xem chi tiết bên dưới)</div>
+      <h2>Kiến Trúc 4 Tầng Fail-Closed &amp; Plugin Extension Protocol</h2>
+      <p class="lead">Tóm tắt: Hệ thống tách bạch 4 tầng độc lập để đảm bảo lỗi ở đầu vào không lọt qua khâu chuẩn hóa, và các công cụ Bonus (A &amp; B) có thể cắm vào như plugin mà không sửa bất kỳ dòng code lõi nào.</p>
+
+      <div class="pipe-box" data-group="s5">
+        <div class="pipe-step selectable selected" data-target="s5-detail" data-key="s5-t1">
+          <span class="badge">Tầng 1</span>
+          <h3>CVAT Adapter</h3>
+          <p>Kết nối CVAT 2.74/2.75 qua REST API (PAT hoặc <code>CVAT_USER/PASSWORD</code>). Xuất ZIP annotations-only.</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step selectable" data-target="s5-detail" data-key="s5-t2">
+          <span class="badge accent">Tầng 2</span>
+          <h3>Fail-Closed Normalizer</h3>
+          <p><code>defusedxml</code> + <code>Fraction</code> chuyển XML thành 5 bảng CSV chuẩn. Chặn ngay khi thiếu ánh xạ frame.</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step selectable" style="border-top-color:var(--ok);" data-target="s5-detail" data-key="s5-t3">
+          <span class="badge ok">Tầng 3</span>
+          <h3>Read-Only QC &amp; Plugin</h3>
+          <p>24 luật nền + <code>Extension</code> Protocol nạp động Bonus A (Geometry) &amp; Bonus B (Temporal) tiền tố <code>X_*</code>.</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step selectable" style="border-top-color:var(--accent);" data-target="s5-detail" data-key="s5-t4">
+          <span class="badge warn">Tầng 4</span>
+          <h3>Stratified QC Gate</h3>
+          <p>Báo cáo HTML chống XSS, mã lỗi SHA-1, đo đồng thuận <code>-r2</code> &amp; quyết định Release / Hold / Rework.</p>
+        </div>
+      </div>
+
+      <div class="detail-cell" id="s5-detail"></div>
+      <div class="cite">Kiến trúc Structural Subtyping (@runtime_checkable Protocol) + Fail-Closed đảm bảo an toàn dữ liệu và tái lập 100%.</div>
+    </section>
+
+    <!-- SLIDE 6: TECH STACK & EXACT MATH -->
+    <section class="slide">
+      <div class="eyebrow">05 · Công nghệ, Bảo mật &amp; Số học chính xác</div>
+      <h2>Technology Stack &amp; Lý Do Kỹ Thuật Đằng Sau Từng Lựa Chọn</h2>
+      <p class="lead">Tóm tắt: Mọi thư viện trong hệ thống đều được chọn nhằm giải quyết một lỗi kỹ thuật cụ thể (lỗi auth khi không có PAT, lỗ hổng XML, sai số dấu phẩy động ở biên 0,5 giây và tính truy vết).</p>
+
+      <div class="card" style="padding:9px 12px;margin-bottom:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Lớp hệ thống</th>
+              <th>Công nghệ / Thư viện</th>
+              <th>Giải quyết vấn đề kỹ thuật cụ thể</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Xác thực CVAT</strong></td>
+              <td><code>requests.Session</code> + <code>.env</code></td>
+              <td>Tự động chuyển sang <code>CVAT_USER/PASSWORD</code> khi <code>CVAT_TOKEN</code> trống (giải quyết tình huống không có quyền tạo access key). Không bao giờ log/commit mật khẩu.</td>
+            </tr>
+            <tr>
+              <td><strong>Đọc XML an toàn</strong></td>
+              <td><code>defusedxml</code></td>
+              <td>Chống tấn công XXE (XML External Entity) &amp; Entity Bomb khi gom 14 file ZIP từ 4 máy thành viên khác nhau.</td>
+            </tr>
+            <tr>
+              <td><strong>Số học thời gian</strong></td>
+              <td><code>fractions.Fraction</code></td>
+              <td>Thay phép chia số thực dễ lệch làm tròn bằng bất đẳng thức nguyên tuyệt đối cho <code>gt_half_s</code> và <code>ge_1s</code> (xem công thức bên dưới).</td>
+            </tr>
+            <tr>
+              <td><strong>Truy vết &amp; Báo cáo</strong></td>
+              <td><code>hashlib.sha1</code> + <code>html.escape</code></td>
+              <td>Sinh <code>issue_id</code> cố định để đối chiếu <code>before → after</code>; chống XSS trên <code>report.html</code>, không nhúng ảnh thật hay token.</td>
+            </tr>
+            <tr>
+              <td><strong>Kiểm thử tự động</strong></td>
+              <td><code>pytest</code> (9.2.0)</td>
+              <td>78 test nền + 7 test Bonus B bảo vệ cả ca hợp lệ (anti-FP) lẫn ca gieo lỗi (seeded TP), chạy xong trong &lt; 5 giây.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card highlight" style="padding:10px 14px;">
+          <h3>Công thức số học nguyên chính xác (<code>dms_lab/timeutil.py</code>)</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center;">
+            <span class="math-block">
+              <span class="rm">Số frame inclusive:</span> n = <span class="rm">end</span> − <span class="rm">start</span> + 1
+            </span>
+            <span class="math-block">
+              <span class="rm">eyes_closed (&gt; 0,5 s):</span> n · fps<sub>den</sub> · 2 &gt; fps<sub>num</sub>
+            </span>
+          </div>
+          <p style="font-size:12px;margin-top:4px;">Với 30 fps (fps<sub>num</sub> = 30, fps<sub>den</sub> = 1): <strong>n = 15 → 30 &gt; 30 (Sai)</strong>; <strong>n = 16 → 32 &gt; 30 (Đúng)</strong> — loại bỏ hoàn toàn sai số float IEEE-754.</p>
+        </div>
+        <div class="card ok-card" style="padding:10px 14px;">
+          <h3>Hiệu năng &amp; Quyền riêng tư (Local-First)</h3>
+          <ul>
+            <li><strong>Độ phức tạp:</strong> <span class="math-inline">O(N · F)</span> tuyến tính — kiểm toán toàn bộ 1.440 frame trong <strong>&lt; 0,1 giây</strong> trên CPU thường.</li>
+            <li><strong>Bảo mật dữ liệu:</strong> 100% chạy local, không gửi ảnh thật LaPa hay tọa độ khuôn mặt ra dịch vụ bên ngoài.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cite">Đã kiểm chứng thực tế trên Windows + Python 3.14.4 (.venv) + CVAT Community 2.74.1.</div>
+    </section>
+
+    <!-- SLIDE 7: SCIENTIFIC FOUNDATION + CRISP EAR FORMULA & INLINE DETAIL CELL -->
+    <section class="slide">
+      <div class="eyebrow">06 · Cơ sở khoa học từ các bài báo bình duyệt (Bấm thẻ để xem chi tiết bên dưới)</div>
+      <h2>Ánh Xạ Chứng Cứ Học Thuật Vào Ngưỡng &amp; Thuật Toán DMS</h2>
+      <p class="lead">Tóm tắt: Mọi ngưỡng thời lượng (16f, 30f), quy tắc chống báo nhầm chớp mắt, chuẩn hóa khoảng cách hai mắt và đo đồng thuận đều dựa trực tiếp trên các công trình khoa học uy tín.</p>
+
+      <div class="grid-3" data-group="s7" style="margin-bottom:10px;">
+        <div class="card selectable selected" data-target="s7-detail" data-key="s7-eye">
+          <span class="badge">FHWA 1998</span><span class="badge ok">EJAP 2003</span>
+          <h3>1. PERCLOS &amp; Sinh lý chớp mắt</h3>
+          <p><strong>Dinges &amp; Grace (1998)</strong> chuẩn hóa P80 (che mí ≥ 80%) [4]. <strong>Caffier et al. (2003)</strong>: chớp mắt <strong>100–400 ms</strong> (3–12f), buồn ngủ <strong>&gt; 500 ms</strong> (≥ 16f) [5].</p>
+        </div>
+        <div class="card selectable" data-target="s7-detail" data-key="s7-ear">
+          <span class="badge">CVWW 2016</span><span class="badge warn">Euro NCAP 2023–2026</span>
+          <h3>2. EAR 6 điểm &amp; Chuẩn Euro NCAP</h3>
+          <p><strong>Soukupová &amp; Čech (2016)</strong> đề xuất công thức EAR + cửa sổ thời gian ngắn [6]. <strong>Euro NCAP</strong> phân định xao nhãng nhất thời vs buồn ngủ kéo dài [3].</p>
+        </div>
+        <div class="card selectable" data-target="s7-detail" data-key="s7-irr">
+          <span class="badge accent">IJCV 2019</span><span class="badge ok">Cohen 1960 · Krippendorff 2011</span>
+          <h3>3. Chuẩn hóa IOD &amp; Đồng thuận (κ, α)</h3>
+          <p><strong>Wu &amp; Ji (2019)</strong> chuẩn hóa landmark theo khoảng cách 2 khóe mắt ngoài (IOD) [9]. <strong>Cohen (κ)</strong> &amp; <strong>Krippendorff (α)</strong> đo đồng thuận A–D [7, 8].</p>
+        </div>
+      </div>
+
+      <!-- Crisp Visual + Properly Rendered EAR Formula -->
+      <div class="card highlight" style="display:flex;align-items:center;gap:16px;padding:10px 14px;margin-bottom:0;">
+        <svg viewBox="0 0 220 96" style="width:170px;flex-shrink:0;">
+          <path d="M22 48 Q110 6 198 48 Q110 90 22 48 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+          <line x1="22" y1="48" x2="198" y2="48" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <line x1="76" y1="22" x2="76" y2="74" stroke="#dc2626" stroke-width="2"/>
+          <line x1="144" y1="22" x2="144" y2="74" stroke="#dc2626" stroke-width="2"/>
+          <circle cx="22" cy="48" r="4" fill="#4f46e5"/><text x="6" y="38" font-size="9.5" font-weight="800" fill="#3730a3" font-family="Manrope">p14</text>
+          <circle cx="198" cy="48" r="4" fill="#4f46e5"/><text x="192" y="38" font-size="9.5" font-weight="800" fill="#3730a3" font-family="Manrope">p18</text>
+          <circle cx="76" cy="22" r="4" fill="#dc2626"/><text x="66" y="14" font-size="9.5" font-weight="800" fill="#991b1b" font-family="Manrope">p15</text>
+          <circle cx="144" cy="22" r="4" fill="#dc2626"/><text x="134" y="14" font-size="9.5" font-weight="800" fill="#991b1b" font-family="Manrope">p17</text>
+          <circle cx="76" cy="74" r="4" fill="#dc2626"/><text x="66" y="91" font-size="9.5" font-weight="800" fill="#991b1b" font-family="Manrope">p21</text>
+          <circle cx="144" cy="74" r="4" fill="#dc2626"/><text x="134" y="91" font-size="9.5" font-weight="800" fill="#991b1b" font-family="Manrope">p19</text>
+        </svg>
+        <div style="flex:1;">
+          <h3>Công thức Eye Aspect Ratio (EAR) ánh xạ lên <code>config/skeleton50.yaml</code> (mắt trái)</h3>
+          <div class="math-block">
+            <span class="rm">EAR</span> =
+            <span class="math-frac">
+              <span class="num">‖p<sub>15</sub> − p<sub>21</sub>‖ + ‖p<sub>17</sub> − p<sub>19</sub>‖</span>
+              <span class="den">2 · ‖p<sub>14</sub> − p<sub>18</sub>‖</span>
+            </span>
+          </div>
+          <p style="font-size:12px;">Tỉ số giữa chiều cao mở mí (tử số) và chiều rộng mắt (mẫu số) giúp đo độ mở mắt bất biến với khoảng cách từ mặt đến camera [6].</p>
+        </div>
+      </div>
+
+      <div class="detail-cell" id="s7-detail"></div>
+      <div class="cite">Tất cả 9 nguồn đã được kiểm chứng đầy đủ tên tác giả, năm xuất bản, tạp chí/hội nghị và mã DOI (Slide 12).</div>
+    </section>
+
+    <!-- SLIDE 8: 4 RULES OF BONUS B + INLINE DETAIL CELL -->
+    <section class="slide">
+      <div class="eyebrow">07 · Trọng tâm kỹ thuật — Bonus B (Nguyễn Bá Duy · Bấm từng luật xem giải thích bên dưới)</div>
+      <h2>Chi Tiết 4 Luật Temporal Auto-QC Trong <code>ext_temporal.py</code></h2>
+      <p class="lead">Tóm tắt: Bonus B bổ sung 4 luật kiểm toán chuỗi thời gian mang tiền tố <code>X_TEMP_*</code> (chỉ đọc <code>states.csv</code>), tập trung bắt chính xác các lỗi tinh vi mà 24 luật nền chưa khoanh vùng chi tiết.</p>
+
+      <div class="grid-4" data-group="s8">
+        <div class="card selectable selected" data-target="s8-detail" data-key="s8-flicker">
+          <span class="badge danger">Luật 1 · RLE</span>
+          <h3><code>X_TEMP_FLICKER</code></h3>
+          <p>Bắt nhiễu nhảy nhãn 1–2f (<code>A→B→A</code>) trên <code>head/gaze/mouth</code>; riêng <code>eye</code> chỉ bắt 1f để không báo nhầm chớp mắt.</p>
+        </div>
+        <div class="card selectable" data-target="s8-detail" data-key="s8-near">
+          <span class="badge warn">Luật 2 · Boundary</span>
+          <h3><code>X_TEMP_NEAR_THRESHOLD</code></h3>
+          <p>Rà chuỗi bằng chứng ở đúng ranh giới <strong>15–16f</strong> (<code>eyes_closed</code>) và <strong>29–30f</strong> (<code>yawn/phone</code>), loại trừ <code>partial_event</code>.</p>
+        </div>
+        <div class="card selectable" data-target="s8-detail" data-key="s8-split">
+          <span class="badge accent">Luật 3 · Micro-Gap</span>
+          <h3><code>X_TEMP_EVENT_SPLIT</code></h3>
+          <p>Phát hiện 2 chuỗi <code>event=true</code> cùng loại cách nhau chỉ 1–3f do đặt thiếu keyframe làm đứt nội suy trên CVAT.</p>
+        </div>
+        <div class="card selectable" data-target="s8-detail" data-key="s8-drift">
+          <span class="badge ok">Luật 4 · Alignment</span>
+          <h3><code>X_TEMP_STATE_EVENT_DRIFT</code></h3>
+          <p>So khớp đoạn <code>event=true</code> với bằng chứng <code>state</code>, bắt trực diện lỗi quên đặt <code>false</code> ở <code>end+1</code> (<code>d_end = -1</code>).</p>
+        </div>
+      </div>
+
+      <div class="detail-cell" id="s8-detail"></div>
+      <div class="cite">Tất cả 4 luật có mức severity="review" (chỉ đề nghị kiểm tra, không tự sửa), chạy qua lệnh: python -m dms_lab.student_extensions.run --module submission.bonus.ext_temporal</div>
+    </section>
+
+    <!-- SLIDE 9: CHART.JS VISUALIZATION -->
+    <section class="slide">
+      <div class="eyebrow">08 · Trực quan hóa ngưỡng thời gian ở 30 FPS</div>
+      <h2>Phân Vùng Thời Lượng: Từ Nhiễu 1 Frame Đến Sự Kiện DMS</h2>
+      <p class="lead">Tóm tắt: Biểu đồ minh họa rõ ranh giới sinh lý và kỹ thuật ở 30 fps — giúp người đọc hiểu ngay tại sao tool chặn vùng đỏ (1–2f), bỏ qua vùng xanh (chớp mắt 3–6f) và kiểm toán sát vùng vàng/xanh dương (15–16f, 30f).</p>
+      <div class="chart-wrap">
+        <canvas id="thresholdChart"></canvas>
+      </div>
+      <div class="grid-3" style="margin-top:11px;">
+        <div class="card" style="padding:10px 13px;">
+          <p><strong style="color:var(--danger);">1–2 frames (33–67 ms):</strong> Nhảy trạng thái bất khả dĩ về cơ học/sinh lý → gắn cờ <code>X_TEMP_FLICKER</code>.</p>
+        </div>
+        <div class="card ok-card" style="padding:10px 13px;">
+          <p><strong style="color:var(--ok);">3–12 frames (100–400 ms):</strong> Chớp mắt tự nhiên (Caffier et al., 2003) → <strong>0 cảnh báo giả (0 FP)</strong>.</p>
+        </div>
+        <div class="card" style="padding:10px 13px;">
+          <p><strong style="color:var(--warn);">15–16f &amp; 29–30f:</strong> Ranh giới ngưỡng sự kiện → <code>X_TEMP_NEAR_THRESHOLD</code> yêu cầu kiểm tra <code>end+1</code>.</p>
+        </div>
+      </div>
+      <div class="cite">Di chuột vào từng cột để xem thời lượng quy đổi sang mili-giây ở 30 fps.</div>
+    </section>
+
+    <!-- SLIDE 10: BENEFITS OF AUTO-QC TOOLS + INLINE DETAIL CELL -->
+    <section class="slide">
+      <div class="eyebrow">09 · Giá trị thực tiễn mang lại (Bấm từng lợi ích để xem phân tích bên dưới)</div>
+      <h2>4 Lợi Ích Cốt Lõi Khi Sử Dụng Bộ Công Cụ Auto-QC</h2>
+      <p class="lead">Tóm tắt: Áp dụng bộ Auto-QC (24 luật nền + Bonus A &amp; B) chuyển đổi quy trình QC từ "tua video bằng mắt đầy cảm tính" sang "kiểm toán định lượng, có bằng chứng và tái lập được".</p>
+
+      <div class="grid-4" data-group="s10">
+        <div class="card selectable selected" data-target="s10-detail" data-key="s10-speed">
+          <span class="badge ok">1 · Hiệu suất Reviewer</span>
+          <h3>Khoanh vùng đúng frame lỗi</h3>
+          <p>Nhảy thẳng tới <code>clip_id + frame</code> nghi vấn trên <code>report.html</code> thay vì tua mù 1.440 frame video.</p>
+        </div>
+        <div class="card selectable" data-target="s10-detail" data-key="s10-obj">
+          <span class="badge">2 · Khách quan 100%</span>
+          <h3>Triệt tiêu sai số đếm tay</h3>
+          <p>Số học hữu tỉ <code>Fraction</code> và 4 luật <code>X_TEMP_*</code> chấm dứt tranh cãi biên 15 vs 16f và lỗi quên <code>end+1</code>.</p>
+        </div>
+        <div class="card selectable" data-target="s10-detail" data-key="s10-shield">
+          <span class="badge accent">3 · Lưới lọc 3 chiều</span>
+          <h3>Chặn đứng Data Cascade</h3>
+          <p>Bảo vệ đồng thời Schema (24 luật nền), Hình học 50 điểm (Bonus A) và Chuỗi thời gian (Bonus B).</p>
+        </div>
+        <div class="card selectable" data-target="s10-detail" data-key="s10-trace">
+          <span class="badge warn">4 · Truy vết SHA-1</span>
+          <h3>Quyết định QC có chứng cứ</h3>
+          <p>Mọi flag gắn mã SHA-1 cố định vào <code>review_log.csv</code>; đối chiếu <code>before → after</code> minh bạch.</p>
+        </div>
+      </div>
+
+      <div class="detail-cell" id="s10-detail"></div>
+
+      <div class="card" style="padding:8px 12px;margin-top:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiêu chí so sánh</th>
+              <th>Chỉ kiểm tra bằng mắt (Manual-only)</th>
+              <th>Có Auto-QC (<code>dms_lab</code> + Bonus A &amp; B)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Phát hiện lỗi 1f / quên <code>end+1</code></strong></td>
+              <td>Rất dễ bỏ sót do mỏi mắt khi tua 480 frame/clip</td>
+              <td><strong>Bắt tự động 100%</strong> kèm chính xác <code>task_frame</code> &amp; độ lệch <code>d_end</code></td>
+            </tr>
+            <tr>
+              <td><strong>Chứng minh cải thiện <code>before → after</code></strong></td>
+              <td>Cảm tính, khó tổng hợp số lỗi đã sửa theo từng tầng</td>
+              <td><strong>Định lượng hoàn toàn</strong> qua <code>compare</code>, <code>qc_summary.json</code> &amp; <code>review_log.csv</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cite">Lợi ích gắn trực tiếp với nguyên lý Data-Centric AI (Sambasivan et al., 2021; Northcutt et al., 2021).</div>
+    </section>
+
+    <!-- SLIDE 11: VERIFICATION, 4-PERSON WORKFLOW & LIMITATIONS -->
+    <section class="slide">
+      <div class="eyebrow">10 · Kiểm chứng thực nghiệm &amp; Giới hạn trung thực</div>
+      <h2>Kết Quả Kiểm Thử Tự Động, Cổng QC 3 Tầng &amp; Hạn Chế Đã Nhận Diện</h2>
+      <p class="lead">Tóm tắt: Trước khi bước vào dữ liệu gán thật của nhóm g01, toàn bộ hạ tầng, kết nối CVAT local và thuật toán Bonus B đều đã vượt qua kiểm thử hồi quy tự động với 0 lỗi.</p>
+
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="card ok-card">
+          <div class="stat-num ok">78 / 78</div>
+          <h3>Repo Pytest</h3>
+          <p>100% test nền T01–T26 pass sạch trên Python 3.14.4 (.venv).</p>
+        </div>
+        <div class="card ok-card">
+          <div class="stat-num ok">7 / 7</div>
+          <h3>Bonus B Unit Tests</h3>
+          <p>Precision = 100%, Recall = 100% trên tập valid + seeded errors.</p>
+        </div>
+        <div class="card highlight">
+          <div class="stat-num">0 FP</div>
+          <h3>Anti-FP Verified</h3>
+          <p>0 báo nhầm trên chớp mắt tự nhiên 4f và <code>partial_event</code> biên clip.</p>
+        </div>
+        <div class="card">
+          <div class="stat-num ok">0 FAIL</div>
+          <h3>CVAT Local Live</h3>
+          <p>CVAT 2.74.1 kết nối thông suốt; tạo sẵn Task 71 &amp; 72 cho clip c1.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Cổng QC phân tầng (tách riêng 3 mẫu số)</h3>
+          <ul>
+            <li><strong>3 mẫu số độc lập:</strong> <code>A_state_frames</code>, <code>A_landmark_points</code>, <code>B_events</code> — tuyệt đối không cộng gộp để tránh "pha loãng" lỗi sự kiện.</li>
+            <li><strong>Ngưỡng quyết định:</strong> ≤ 5% mọi tầng &amp; đã review → <strong>Release</strong>; 5–10% → <strong>Rework 1 phần</strong>; &gt; 10% → <strong>Rework toàn lô</strong>; thiếu quyền/reference → <strong>Hold</strong>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Giới hạn trung thực &amp; Hướng mở rộng</h3>
+          <ul>
+            <li><strong>Không thay thế Accuracy:</strong> Checker chỉ đo tính nhất quán cấu trúc/thời gian trên nhãn đã gán, không nhìn pixel ảnh gốc → luôn cần Reviewer.</li>
+            <li><strong>Phụ thuộc FPS:</strong> Tham số <code>MAX_SPLIT_GAP = 3</code> đang tối ưu cho 30 fps; khi chuyển sang camera 60 fps cần quy đổi sang đơn vị mili-giây (ms).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cite">Xác thực bằng pytest 9.2.0, python -m dms_lab preflight --cvat on và python -m dms_lab demo rehearse --mode offline.</div>
+    </section>
+
+    <!-- SLIDE 12: REFERENCES & Q&A -->
+    <section class="slide">
+      <div class="eyebrow">11 · Tài liệu tham khảo chuẩn xác &amp; Q&amp;A</div>
+      <h2>Danh Mục 9 Công Trình Khoa Học &amp; Chuẩn Quốc Tế Đã Xác Thực</h2>
+      <p class="lead">Tất cả 9 tài liệu dưới đây đều đã được đối chiếu chính xác tên tác giả, năm công bố, tạp chí/hội nghị và mã định danh DOI/báo cáo.</p>
+      <div class="card" style="padding:12px 18px;">
+        <ol class="ref-list">
+          <li><strong>Sambasivan, N., Kapania, S., Highfill, H., Akrong, D., Paritosh, P. K., &amp; Aroyo, L. M. (2021).</strong> <em>"Everyone wants to do the model work, not the data work": Data Cascades in High-Stakes AI.</em> Proc. ACM CHI 2021.</li>
+          <li><strong>Northcutt, C. G., Jiang, L., &amp; Chuang, I. L. (2021).</strong> <em>Confident Learning: Estimating Uncertainty in Dataset Labels.</em> Journal of Artificial Intelligence Research (JAIR), 70, 1373–1411. (arXiv:1911.00068).</li>
+          <li><strong>Euro NCAP (2023–2026).</strong> <em>Assessment Protocol — Safe Driving: Driver State Monitoring (DSM), Technical Guidelines SD-201 &amp; SD-202.</em></li>
+          <li><strong>Dinges, D. F., &amp; Grace, R. C. (1998).</strong> <em>PERCLOS: A Valid Psychophysiological Measure of Alertness As Assessed by Psychomotor Vigilance.</em> Federal Highway Administration (FHWA), Publication No. FHWA-MCRT-98-006.</li>
+          <li><strong>Caffier, P. P., Erdmann, U., &amp; Ullsperger, P. (2003).</strong> <em>Experimental evaluation of eye-blink parameters as a drowsiness measure.</em> European Journal of Applied Physiology, 89(3–4), 319–325. DOI: 10.1007/s00421-003-0807-5.</li>
+          <li><strong>Soukupová, T., &amp; Čech, J. (2016).</strong> <em>Real-Time Eye Blink Detection using Facial Landmarks.</em> 21st Computer Vision Winter Workshop (CVWW), Rimske Toplice, Slovenia.</li>
+          <li><strong>Cohen, J. (1960).</strong> <em>A Coefficient of Agreement for Nominal Scales.</em> Educational and Psychological Measurement, 20(1), 37–46.</li>
+          <li><strong>Krippendorff, K. (2011).</strong> <em>Computing Krippendorff's Alpha-Reliability.</em> Annenberg School for Communication, University of Pennsylvania.</li>
+          <li><strong>Wu, Y., &amp; Ji, Q. (2019).</strong> <em>Facial Landmark Detection: A Literature Survey.</em> International Journal of Computer Vision (IJCV), 127(2), 115–142. DOI: 10.1007/s11263-018-1097-z.</li>
+        </ol>
+      </div>
+      <div style="margin-top:12px;text-align:center;">
+        <p style="font-size:16px;color:var(--text);font-weight:800;">Cảm ơn thầy/cô và các bạn đã lắng nghe! — Nhóm g01 sẵn sàng trả lời Q&amp;A</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- NAVIGATION & FULLSCREEN BAR -->
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" title="Slide trước (←)">←</button>
+    <span class="slide-counter" id="counter">1 / 12</span>
+    <button class="nav-btn" id="nextBtn" title="Slide tiếp (→)">→</button>
+    <button class="nav-btn" id="fsBtn" title="Bật/tắt toàn màn hình (F)">⛶ Toàn màn hình</button>
+  </div>
+
+  <script>
+    // === 1. NAVIGATION & FULLSCREEN ===
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const fsBtn = document.getElementById('fsBtn');
+    let current = 0;
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      fsBtn.textContent = document.fullscreenElement ? '✕ Thoát' : '⛶ Toàn màn hình';
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => showSlide(current - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => showSlide(current + 1));
+    fsBtn.addEventListener('click', toggleFullscreen);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') showSlide(current + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') showSlide(current - 1);
+      if (e.key === 'Home') showSlide(0);
+      if (e.key === 'End') showSlide(slides.length - 1);
+      if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    });
+    showSlide(0);
+
+    // === 2. INLINE DETAIL CELLS (NO POPUPS!) ===
+    const INLINE_DETAILS = {
+      // Slide 2
+      's2-ncap': {
+        tag: 'Bối cảnh công nghiệp · Euro NCAP 2023–2026',
+        title: 'Yêu cầu khắt khe của chuẩn Driver State Monitoring (SD-201 & SD-202)',
+        leftLbl: 'Bối cảnh thực tế',
+        left: 'Các hãng xe muốn đạt 5 sao an toàn Euro NCAP phải trang bị camera giám sát trực tiếp tài xế (mặc định bật khi khởi hành), theo dõi liên tục ánh nhìn, tư thế đầu và độ đóng mí mắt.',
+        rightLbl: 'Hệ quả cho đội dữ liệu',
+        right: 'Hệ thống bị kiểm định sai số thời gian tính bằng phần giây giữa lúc tài xế xao nhãng/buồn ngủ (T<sub>gaze</sub>) và lúc xe cảnh báo (T<sub>FSS</sub>) → dữ liệu huấn luyện phải chuẩn xác từng frame.'
+      },
+      's2-load': {
+        tag: 'Bối cảnh Day 21 · Áp lực gán tay',
+        title: 'Vì sao 1.440 frame video + 600 điểm mốc dễ gây mỏi mắt & sai sót?',
+        leftLbl: 'Khối lượng mỗi nhóm 4 người',
+        left: '3 clip × 480 frame (30 fps) với hơn 10 thuộc tính thay đổi theo keyframe, 3 sự kiện (<code>eyes_closed</code>, <code>yawn</code>, <code>phone</code>), 12 ảnh × 50 điểm (gồm 3 ảnh thật LaPa) và 1 bản overlap độc lập <code>c1-r2</code>.',
+        rightLbl: 'Cơ chế dễ trượt trên CVAT',
+        right: 'Trên CVAT, thuộc tính video giữ nguyên giá trị từ keyframe cũ đến keyframe mới. Chỉ cần quên đặt 1 keyframe đóng ở đúng <code>end+1</code>, nhãn sai sẽ tự kéo dài qua hàng chục frame sau đó.'
+      },
+      's2-cascade': {
+        tag: 'Chứng cứ học thuật · ACM CHI 2021',
+        title: 'Data Cascades — Thác lỗi dữ liệu trong các hệ thống AI rủi ro cao',
+        leftLbl: 'Phát hiện của Sambasivan et al. (2021)',
+        left: 'Khảo sát 53 chuyên gia AI trong các lĩnh vực an toàn cao cho thấy <strong>92%</strong> dự án gặp ít nhất một "thác lỗi dữ liệu" — lỗi nhỏ ở dữ liệu đầu vào tích tụ âm thầm thành sự cố lớn khi triển khai.',
+        rightLbl: 'Áp dụng vào Day 21 DMS',
+        right: 'Thay vì coi nhẹ khâu gán nhãn và chỉ tối ưu mô hình, nhóm phải xây dựng quy trình kiểm toán nhãn tự động (Auto-QC) ngay từ vòng gán đầu tiên.'
+      },
+      's2-bugs': {
+        tag: '4 điểm mù thao tác CVAT',
+        title: '4 lỗi phổ biến nhất mà mắt thường rất dễ bỏ sót khi kiểm tra thủ công',
+        leftLbl: 'Nhóm lỗi trạng thái & biên sự kiện',
+        left: '(1) <strong>Flicker 1–2f:</strong> vô tình chạm phím đổi nhãn 1 frame lẻ; (2) <strong>Quên <code>end+1</code>:</strong> đặt <code>event=false</code> ngay ở frame <code>end</code> khiến sự kiện bị hụt mất 1 frame.',
+        rightLbl: 'Nhóm lỗi ngưỡng & liên tục',
+        right: '(3) <strong>Nhầm 15 vs 16 frame:</strong> khó đếm bằng mắt ranh giới 0,50s vs &gt; 0,50s; (4) <strong>Đứt sự kiện 1–3f:</strong> thiếu keyframe làm 1 cơn buồn ngủ bị xé làm đôi.'
+      },
+
+      // Slide 4
+      's4-nomutate': {
+        tag: 'Triết lý thiết kế · Northcutt et al. (JAIR 2021)',
+        title: 'Tại sao hệ thống Auto-QC tuyệt đối KHÔNG tự sửa file CSV?',
+        leftLbl: 'Ví dụ thực tế minh họa',
+        left: 'Khi tool báo <code>event=[20..38]</code> lệch với <code>eye=closed [20..39]</code>, có 2 khả năng: (a) người gán quên đặt <code>false</code> ở frame 40, HOẶC (b) thực tế ở frame 39 mắt đã mở nhưng quên đổi <code>eye=open</code>.',
+        rightLbl: 'Lý do phải có Human-in-the-Loop',
+        right: 'Chỉ con người mở video trên CVAT mới phân định được đúng/sai theo pixel gốc. Tự sửa CSV làm lệch giữa export CVAT và dữ liệu chuẩn hóa, phá vỡ tính tái lập.'
+      },
+      's4-loop': {
+        tag: 'Quy trình chuẩn · Before → After',
+        title: 'Cách vòng lặp đóng chứng minh chất lượng nhãn được cải thiện thực sự',
+        leftLbl: 'Lưu trữ bất biến',
+        left: 'Giữ nguyên 6 ZIP lần 1 trong <code>exports/before/</code>; Reviewer ghi nhận tối thiểu 3–10 flag vào <code>qc/review_log.csv</code> kèm <code>status</code>, <code>decision</code> và <code>evidence_ref</code>.',
+        rightLbl: 'Kiểm chứng định lượng',
+        right: 'Chủ clip sửa trên CVAT → Save → xuất vào thư mục MỚI <code>exports/after/</code> → chạy lại <code>normalize/check/qc --before</code> để chứng minh số lỗi giảm bằng số liệu.'
+      },
+
+      // Slide 5
+      's5-t1': {
+        tag: 'Tầng 1 · dms_lab/cvat_api.py',
+        title: 'CVAT Adapter — Xác thực kép & An toàn Dry-Run mặc định',
+        leftLbl: 'Hỗ trợ không cần Access Key (PAT)',
+        left: 'Đọc cấu hình từ <code>.env</code>: nếu <code>CVAT_TOKEN</code> để trống, client tự động đăng nhập bằng <code>CVAT_USER</code> và <code>CVAT_PASSWORD</code> qua phiên REST API (đã chạy PASS trên CVAT 2.74.1).',
+        rightLbl: 'Bảo vệ máy chủ & Quyền riêng tư',
+        right: 'Lệnh <code>create-tasks</code> luôn mặc định dry-run, chỉ ghi khi có <code>--apply</code>, chỉ chạm tiền tố <code>day21-g01*</code>; lệnh <code>export</code> chỉ tải annotations-only (không ảnh).'
+      },
+      's5-t2': {
+        tag: 'Tầng 2 · dms_lab/normalize.py',
+        title: 'Fail-Closed Normalizer — Chuyển đổi an toàn & Không đoán bừa',
+        leftLbl: 'Đầu ra chuẩn hóa',
+        left: 'Dùng <code>defusedxml</code> đọc XML từ ZIP và ánh xạ qua <code>frame_map.csv</code> thành 5 bảng: <code>states.csv</code>, <code>events.csv</code>, <code>landmarks.csv</code>, <code>faces.csv</code>, <code>unknown.csv</code>.',
+        rightLbl: 'Cơ chế Fail-Closed',
+        right: 'Nếu thiếu ánh xạ frame (<code>BAD_FRAME_MAP</code>) hoặc thiếu export (<code>EXPORT_COVERAGE</code>), phát <code>blocker</code> (exit 2). Frame bị xóa ghi <code>DELETED_FRAME</code>, không kéo nhãn qua.'
+      },
+      's5-t3': {
+        tag: 'Tầng 3 · dms_lab/student_extensions/',
+        title: 'Plugin Extension Protocol — Nạp động Bonus A & Bonus B an toàn',
+        leftLbl: 'Cơ chế Structural Subtyping',
+        left: '<code>protocol.py</code> định nghĩa <code>@runtime_checkable class Extension(Protocol)</code> với <code>name</code>, <code>rule_ids</code> (bắt buộc tiền tố <code>X_*</code>) và hàm <code>run(ctx) → list[Issue]</code>.',
+        rightLbl: 'Kiểm soát chặt lúc chạy',
+        right: '<code>run.py</code> nạp module qua <code>importlib</code>, từ chối xuất báo cáo (exit 1) nếu extension phát ra bất kỳ mã lỗi nào chưa khai báo hoặc không bắt đầu bằng <code>X_</code>.'
+      },
+      's5-t4': {
+        tag: 'Tầng 4 · dms_lab/report.py & qc.py',
+        title: 'Stratified QC Gate — Truy vết SHA-1 & Quyết định theo 3 tầng',
+        leftLbl: 'Mã lỗi ổn định & Chống XSS',
+        left: 'Mỗi cờ tạo ID <code>rule_id-sha1(key)[:10]</code> từ <code>(rule, clip, face, start, end, point, field)</code>; HTML được escape hoàn toàn bằng <code>html.escape</code>.',
+        rightLbl: 'Cổng quyết định Release / Hold / Rework',
+        right: 'Tách riêng mẫu số 3 tầng (<code>A_state_frames</code>, <code>A_landmark_points</code>, <code>B_events</code>): mọi tầng ≤ 5% &amp; đã review → <strong>Release</strong>; &gt; 10% → <strong>Rework toàn lô</strong>.'
+      },
+
+      // Slide 7
+      's7-eye': {
+        tag: 'Cơ sở sinh lý học · FHWA 1998 & EJAP 2003',
+        title: 'Tại sao 15 frame = chớp mắt (false), còn 16 frame = buồn ngủ (true)?',
+        leftLbl: 'Dinges & Grace (FHWA-MCRT-98-006, 1998)',
+        left: 'Chứng thực thực nghiệm chuẩn <strong>PERCLOS (P80)</strong>: tỉ lệ thời gian mí mắt che ≥ 80% tương quan chặt với suy giảm tỉnh táo đo bằng bài kiểm tra phản xạ PVT.',
+        rightLbl: 'Caffier, Erdmann & Ullsperger (EJAP 2003)',
+        right: 'Đo trên 60 người trưởng thành bằng cảm biến hồng ngoại: chớp mắt tự nhiên kéo dài <strong>100–400 ms</strong> (3–12f @ 30fps), còn nhắm mắt <strong>&gt; 500 ms</strong> (≥ 16f) là chỉ dấu buồn ngủ rõ rệt.'
+      },
+      's7-ear': {
+        tag: 'Hình học mắt & Chuẩn công nghiệp · CVWW 2016 & Euro NCAP',
+        title: 'Kết hợp đặc trưng hình học EAR với cửa sổ thời gian & chuẩn Euro NCAP',
+        leftLbl: 'Soukupová & Čech (CVWW 2016)',
+        left: 'Chứng minh đại lượng vô hướng <strong>EAR</strong> tính từ 6 điểm mắt kết hợp cửa sổ thời gian ngắn giúp nhận diện chớp mắt ổn định trước thay đổi tư thế đầu và ánh sáng.',
+        rightLbl: 'Euro NCAP DSM (SD-201 & SD-202)',
+        right: 'Phân tách điểm đánh giá cho hành vi nhất thời (nhìn lệch/điện thoại &gt; 1s = 30f @ 30fps) và trạng thái kéo dài (microsleep/ngủ gật), định hướng trực tiếp bộ luật của lab.'
+      },
+      's7-irr': {
+        tag: 'Chuẩn hóa Landmark & Đồng thuận · IJCV 2019, Cohen 1960, Krippendorff 2011',
+        title: 'Chuẩn hóa theo IOD (Bonus A) & Đo đồng thuận độc lập A–D (IRR)',
+        leftLbl: 'Wu & Ji (IJCV 127(2):115–142, 2019)',
+        left: 'Khảo sát chuẩn mực chỉ ra mọi ngưỡng kiểm tra mốc khuôn mặt phải chuẩn hóa theo khoảng cách hai khóe mắt ngoài (<strong>IOD = ‖p<sub>14</sub> − p<sub>26</sub>‖</strong>) thay vì pixel cố định.',
+        rightLbl: 'Cohen (1960) & Krippendorff (2011)',
+        right: 'Hệ số <strong>Cohen’s κ</strong> và <strong>Krippendorff’s α</strong> hiệu chỉnh phần trùng khớp ngẫu nhiên — cơ sở thống kê để thành viên D gán độc lập <code>c1-r2</code> trước khi đo <code>compare --intersect</code>.'
+      },
+
+      // Slide 8
+      's8-flicker': {
+        tag: 'Bonus B · Luật 1 — X_TEMP_FLICKER',
+        title: 'Nén Run-Length Encoding (RLE) bắt nhiễu nhảy frame có chọn lọc',
+        leftLbl: 'Logic thuật toán',
+        left: 'Gộp các frame giống nhau thành đoạn <code>(val, start, end)</code>. Bắt mẫu <code>A → B → A</code> khi 2 đoạn <code>A</code> hai bên dài ≥ 3f, đoạn <code>B</code> dài ≤ ngưỡng và đều là trạng thái quan sát được.',
+        rightLbl: 'Cơ chế chống False Positive (Anti-FP)',
+        right: 'Đặt <code>FLICKER_MAX_LEN = {eye: 1, mouth: 2, head: 2, gaze: 2}</code>. Giữ ngưỡng 1 frame riêng cho <code>eye</code> giúp 0% báo nhầm trên chớp mắt tự nhiên (2–6 frame).'
+      },
+      's8-near': {
+        tag: 'Bonus B · Luật 2 — X_TEMP_NEAR_THRESHOLD',
+        title: 'Kiểm toán chính xác ranh giới ngưỡng bằng số học hữu tỉ',
+        leftLbl: 'Logic thuật toán',
+        left: 'Gọi <code>thresh = min_frames(rule, fps_num, fps_den)</code> (16f cho <code>eyes_closed</code>; 30f cho <code>yawn/phone</code>). Mọi chuỗi bằng chứng có độ dài trong <code>[thresh-1, thresh]</code> đều được gắn cờ.',
+        rightLbl: 'Cơ chế chống False Positive (Anti-FP)',
+        right: 'Tự động bỏ qua chuỗi chạm frame đầu (<code>0</code>) hoặc frame cuối (<code>last_idx</code>) vì đó là <code>partial_event</code> hợp lệ theo guideline v1.1.'
+      },
+      's8-split': {
+        tag: 'Bonus B · Luật 3 — X_TEMP_EVENT_SPLIT',
+        title: 'Phát hiện sự kiện bị xé đôi bởi khoảng hở vi mô 1–3 frame',
+        leftLbl: 'Logic thuật toán',
+        left: 'Lấy danh sách các đoạn <code>attr == "true"</code> liên tiếp của từng loại sự kiện. Nếu khoảng cách <code>gap = s2 − e1 − 1</code> thỏa <code>1 ≤ gap ≤ 3</code> → phát cờ kèm trạng thái trong khoảng hở.',
+        rightLbl: 'Lợi ích khi review trên CVAT',
+        right: 'Nhanh chóng phát hiện trường hợp người gán quên kéo dài keyframe hoặc vô tình chèn 1–2 frame <code>false/unknown</code> cắt đứt một sự kiện buồn ngủ dài.'
+      },
+      's8-drift': {
+        tag: 'Bonus B · Luật 4 — X_TEMP_STATE_EVENT_DRIFT',
+        title: 'So khớp khoảng sự kiện vs bằng chứng — Bắt trực diện lỗi end + 1',
+        leftLbl: 'Logic thuật toán',
+        left: 'Với mỗi đoạn <code>event=true [es, ee]</code> chồng lấn duy nhất với đoạn bằng chứng <code>[vs, ve]</code>, tính <code>d_start = es − vs</code> và <code>d_end = ee − ve</code>. Nếu khác 0 trong phạm vi ±3f → báo cờ.',
+        rightLbl: 'Ví dụ thực tế',
+        right: 'Chuỗi <code>eye=closed [20..39]</code> nhưng <code>eyes_closed_event=true [20..38]</code> → báo rõ <code>d_start=+0, d_end=-1</code>, giúp chủ clip sửa đúng 1 thao tác trên CVAT.'
+      },
+
+      // Slide 10
+      's10-speed': {
+        tag: 'Lợi ích 1 · Tối ưu thời gian đội ngũ 4 người',
+        title: 'Chuyển Reviewer từ "tua video mù" sang "duyệt có mục tiêu"',
+        leftLbl: 'Khi không có tool',
+        left: 'Reviewer (Đức Cường) phải tua thủ công toàn bộ 1.440 frame của 3 clip và kiểm đếm 600 điểm mốc trong 45 phút — rất dễ bỏ lọt lỗi nhỏ ở cuối clip.',
+        rightLbl: 'Khi có bộ Auto-QC',
+        right: 'Mở <code>report.html</code> thấy ngay danh sách cờ kèm chính xác <code>clip_id</code>, <code>task_frame</code> và mô tả lỗi, rút ngắn thời gian rà soát và tập trung vào ca khó.'
+      },
+      's10-obj': {
+        tag: 'Lợi ích 2 · Chính xác tuyệt đối',
+        title: 'Loại bỏ hoàn toàn tranh cãi cảm tính ở ranh giới 15 vs 16 frame',
+        leftLbl: 'Khi không có tool',
+        left: 'Đếm frame bằng mắt thường ở 30 fps rất dễ lệch ±1 frame, đặc biệt khi phải nhớ quy tắc đặt <code>false</code> ở <code>end + 1</code> thay vì <code>end</code>.',
+        rightLbl: 'Khi có bộ Auto-QC',
+        right: 'Số học nguyên chính xác <code>n · fps<sub>den</sub> · 2 &gt; fps<sub>num</sub></code> kết hợp <code>X_TEMP_NEAR_THRESHOLD</code> và <code>X_TEMP_STATE_EVENT_DRIFT</code> đảm bảo độ chính xác 100%.'
+      },
+      's10-shield': {
+        tag: 'Lợi ích 3 · Phòng thủ 3 chiều',
+        title: 'Kết hợp 24 luật nền + Bonus A + Bonus B chặn đứng Data Cascade',
+        leftLbl: 'Phạm vi bảo vệ toàn diện',
+        left: '<strong>24 luật nền</strong> giữ chuẩn Schema &amp; Metadata; <strong>Bonus A (Mạnh Hùng)</strong> giữ chuẩn Hình học 50 điểm mốc; <strong>Bonus B (Bá Duy)</strong> giữ chuẩn Chuỗi thời gian.',
+        rightLbl: 'Tác động tới mô hình DMS',
+        right: 'Loại bỏ nhãn nhiễu trước khi chốt tập dữ liệu, bảo vệ trực tiếp độ nhạy và độ chính xác của mô hình phát hiện buồn ngủ/xao nhãng hạ nguồn.'
+      },
+      's10-trace': {
+        tag: 'Lợi ích 4 · Quản trị minh bạch & Tối đa điểm Rubric',
+        title: 'Mọi quyết định Release / Hold / Rework đều có bằng chứng định lượng',
+        leftLbl: 'Truy vết vòng đời lỗi',
+        left: 'Mã băm <code>SHA-1</code> của từng flag kết nối xuyên suốt <code>reports/before</code> → <code>qc/review_log.csv</code> → <code>reports/after</code> → <code>qc_summary.json</code>.',
+        rightLbl: 'Tái lập 100% cho giảng viên chấm',
+        right: 'Chỉ cần chạy lại các lệnh <code>dms_lab</code> ghi trong <code>submission/README.md</code> trên thư mục <code>submission/</code> là tái tạo chính xác từng con số.'
+      }
+    };
+
+    function renderDetailCell(targetId, key) {
+      const box = document.getElementById(targetId);
+      const d = INLINE_DETAILS[key];
+      if (!box || !d) return;
+      box.innerHTML = `
+        <div class="detail-cell-header">
+          <div class="detail-cell-title">${d.title}</div>
+          <span class="badge" style="margin:0;">${d.tag}</span>
+        </div>
+        <div class="detail-cell-grid">
+          <div class="detail-box"><strong class="lbl">${d.leftLbl}</strong><p>${d.left}</p></div>
+          <div class="detail-box"><strong class="lbl">${d.rightLbl}</strong><p>${d.right}</p></div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('[data-group]').forEach(group => {
+      const items = Array.from(group.querySelectorAll('[data-key]'));
+      items.forEach(item => {
+        item.addEventListener('click', () => {
+          items.forEach(el => el.classList.remove('selected'));
+          item.classList.add('selected');
+          renderDetailCell(item.dataset.target, item.dataset.key);
+        });
+      });
+      // Render default selected item immediately
+      const first = items.find(el => el.classList.contains('selected')) || items[0];
+      if (first) renderDetailCell(first.dataset.target, first.dataset.key);
+    });
+
+    // === 3. DYNAMIC TIMELINE SIMULATOR (SLIDE 3) ===
+    const stateStrip = document.getElementById('stateStrip');
+    const eventStrip = document.getElementById('eventStrip');
+    const simExplanation = document.getElementById('simExplanation');
+    const simButtons = Array.from(document.querySelectorAll('.sim-btn'));
+
+    const SCENARIOS = {
+      blink: {
+        states: Array.from({ length: 24 }, (_, i) => (i >= 9 && i <= 12 ? { cls: 'closed', txt: 'C' } : { cls: 'open', txt: 'O' })),
+        events: Array.from({ length: 24 }, () => ({ cls: 'ev-false', txt: 'F' })),
+        tag: 'Hợp lệ · 0 Flag (Anti-FP)',
+        title: 'Chớp mắt tự nhiên (frame 9..12 = 4 frames ≈ 133 ms @ 30 fps)',
+        leftLbl: 'Bản chất kịch bản',
+        left: 'Mắt nhắm 4 frame (&lt; 16 frame ngưỡng buồn ngủ), nên trạng thái <code>eye=closed</code> nhưng <code>eyes_closed_event=false</code> — hoàn toàn đúng Guideline v1.1.',
+        rightLbl: 'Phản ứng của ext_temporal.py',
+        right: 'Dựa trên sinh lý học chớp mắt (Caffier et al., 2003: 100–400 ms), <code>X_TEMP_FLICKER</code> chỉ bắt nhiễu 1 frame cho mắt → <strong>cho qua an toàn, 0 báo nhầm</strong>.'
+      },
+      flicker: {
+        states: Array.from({ length: 24 }, (_, i) => (i === 11 ? { cls: 'bug', txt: '!' } : { cls: 'open', txt: 'F' })),
+        events: Array.from({ length: 24 }, () => ({ cls: 'ev-false', txt: 'F' })),
+        tag: 'Phát hiện · X_TEMP_FLICKER',
+        title: 'Lỗi nhảy nhãn 1 frame tại frame 11 (front → left (1f) → front)',
+        leftLbl: 'Nguyên nhân gây lỗi',
+        left: 'Khi tua video trên CVAT, người gán vô tình chạm phím đổi <code>head=left</code> đúng 1 frame (33 ms) rồi lập tức quay lại <code>front</code> — bất khả dĩ về cơ học.',
+        rightLbl: 'Cách phát hiện & Cách sửa',
+        right: 'Thuật toán RLE bắt mẫu <code>A→B(1f)→A</code> với ngữ cảnh 2 bên ≥ 3f và báo đúng frame 11. Reviewer mở frame 11 trên CVAT, xóa keyframe thừa rồi Save.'
+      },
+      drift: {
+        states: Array.from({ length: 24 }, (_, i) => (i >= 3 && i <= 19 ? { cls: 'closed', txt: 'C' } : { cls: 'open', txt: 'O' })),
+        events: Array.from({ length: 24 }, (_, i) => {
+          if (i >= 3 && i <= 18) return { cls: 'ev-true', txt: 'T' };
+          if (i === 19) return { cls: 'bug', txt: 'F!' };
+          return { cls: 'ev-false', txt: 'F' };
+        }),
+        tag: 'Phát hiện · X_TEMP_STATE_EVENT_DRIFT',
+        title: 'Lỗi quên quy tắc end + 1 tại frame 19 (d_start = +0, d_end = −1)',
+        leftLbl: 'Nguyên nhân gây lỗi',
+        left: 'Chuỗi bằng chứng <code>eye=closed</code> chạy từ frame 3 đến 19 (17f), nhưng người gán đặt <code>event=false</code> ngay tại frame 19 thay vì frame 20 (<code>end+1</code>).',
+        rightLbl: 'Cách phát hiện & Cách sửa',
+        right: 'Tool so khớp <code>event=[3..18]</code> với <code>evidence=[3..19]</code> và chỉ rõ <code>d_end = −1</code>. Chủ clip dịch keyframe <code>false</code> sang frame 20 để khớp 100%.'
+      },
+      split: {
+        states: Array.from({ length: 24 }, (_, i) => (i >= 2 && i <= 21 ? { cls: 'closed', txt: 'C' } : { cls: 'open', txt: 'O' })),
+        events: Array.from({ length: 24 }, (_, i) => {
+          if ((i >= 2 && i <= 10) || (i >= 13 && i <= 21)) return { cls: 'ev-true', txt: 'T' };
+          if (i === 11 || i === 12) return { cls: 'bug', txt: 'G!' };
+          return { cls: 'ev-false', txt: 'F' };
+        }),
+        tag: 'Phát hiện · X_TEMP_EVENT_SPLIT',
+        title: 'Lỗi đứt sự kiện vi mô (Gap 2 frames tại frame 11..12)',
+        leftLbl: 'Nguyên nhân gây lỗi',
+        left: 'Một cơn nhắm mắt liên tục [2..21] bị xé thành 2 sự kiện [2..10] và [13..21] do đặt thiếu keyframe hoặc lỡ tay chèn 2 frame <code>false</code> ở giữa.',
+        rightLbl: 'Cách phát hiện & Cách sửa',
+        right: 'Tool phát hiện khoảng hở <code>gap = 2f ≤ 3f</code> giữa 2 chuỗi <code>true</code> cùng loại, khoanh vùng đúng frame 11–12 để Reviewer kiểm tra và nối lại.'
+      }
+    };
+
+    let scanPos = 0;
+    function renderScenario(mode) {
+      const sc = SCENARIOS[mode];
+      stateStrip.innerHTML = sc.states.map((c, i) => `<div class="frame-cell ${c.cls}" data-i="${i}">${c.txt}</div>`).join('');
+      eventStrip.innerHTML = sc.events.map((c, i) => `<div class="frame-cell ${c.cls}" data-i="${i}">${c.txt}</div>`).join('');
+      simExplanation.innerHTML = `
+        <div class="detail-cell-header">
+          <div class="detail-cell-title">${sc.title}</div>
+          <span class="badge" style="margin:0;">${sc.tag}</span>
+        </div>
+        <div class="detail-cell-grid">
+          <div class="detail-box"><strong class="lbl">${sc.leftLbl}</strong><p>${sc.left}</p></div>
+          <div class="detail-box"><strong class="lbl">${sc.rightLbl}</strong><p>${sc.right}</p></div>
+        </div>
+      `;
+      simButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+    }
+
+    simButtons.forEach((btn) => btn.addEventListener('click', () => renderScenario(btn.dataset.mode)));
+    renderScenario('blink');
+
+    setInterval(() => {
+      const sCells = stateStrip.querySelectorAll('.frame-cell');
+      const eCells = eventStrip.querySelectorAll('.frame-cell');
+      sCells.forEach((el, i) => el.classList.toggle('scanning', i === scanPos));
+      eCells.forEach((el, i) => el.classList.toggle('scanning', i === scanPos));
+      scanPos = (scanPos + 1) % 24;
+    }, 240);
+
+    // === 4. CHART.JS THRESHOLD VISUALIZATION ===
+    const ctx = document.getElementById('thresholdChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: [
+          'Nhiễu Flicker\n(head/gaze/mouth)',
+          'Chớp mắt tự nhiên\n(Caffier 2003)',
+          'Biên nhạy cảm\n(15f = 0,50s)',
+          'Ngưỡng eyes_closed\n(16f > 0,50s)',
+          'Ngưỡng yawn / phone\n(30f = 1,00s)'
+        ],
+        datasets: [{
+          label: 'Số frame ở 30 FPS (inclusive)',
+          data: [2, 6, 15, 16, 30],
+          backgroundColor: [
+            'rgba(220, 38, 38, 0.78)',
+            'rgba(5, 150, 105, 0.78)',
+            'rgba(217, 119, 6, 0.80)',
+            'rgba(2, 132, 199, 0.82)',
+            'rgba(79, 70, 229, 0.82)'
+          ],
+          borderColor: ['#dc2626', '#059669', '#d97706', '#0284c7', '#4f46e5'],
+          borderWidth: 1.5,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#0f172a', font: { family: 'Manrope', size: 13, weight: '700' } } },
+          tooltip: {
+            callbacks: {
+              afterLabel: (c) => `≈ ${(c.raw / 30 * 1000).toFixed(0)} ms @ 30 fps`
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#334155', font: { family: 'Manrope', size: 12, weight: '600' } },
+            grid: { color: 'rgba(148,163,184,0.18)' }
+          },
+          y: {
+            beginAtZero: true,
+            max: 35,
+            ticks: { color: '#334155', stepSize: 5, font: { family: 'Manrope', size: 12 } },
+            grid: { color: 'rgba(148,163,184,0.2)' },
+            title: { display: true, text: 'Số frame (30 fps)', color: '#475569', font: { family: 'Manrope', weight: '700' } }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
